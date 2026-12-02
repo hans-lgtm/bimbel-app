@@ -69,10 +69,12 @@ This repository includes `Procfile`, `railway.json`, and `nixpacks.toml` for zer
    - For a **public live demo**, set `DEMO_MODE=true` and `DEMO_TTL_MINUTES=30`. For a **normal production / Gumroad** install, set `DEMO_MODE=false`.
 4. **Persistent Storage (Recommended)**:
    - Mount a Railway Volume at `/app/storage/app/public` so uploaded logos, student photos, and certificate backgrounds persist across redeploys.
-5. **Initial Seeding / Post-Deploy Commands**:
-   - Migrations and `storage:link` run automatically on container start via `railway.json` / `nixpacks.toml`. To seed demo data once, run inside Railway's service shell (`railway run`):
+5. **Post-Deploy Migration & Seeding (Run via Railway Shell / CLI)**:
+   - Container startup only boots the web server (so sleeping MySQL services won't crash startup). Run migrations and initial seeding once MySQL is online:
      ```bash
+     php artisan migrate --force
      php artisan db:seed --force
+     php artisan storage:link
      php artisan optimize:clear
      ```
 

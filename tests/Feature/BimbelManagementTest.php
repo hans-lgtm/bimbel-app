@@ -24,6 +24,12 @@ class BimbelManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.demo_mode' => false]);
+    }
+
     public function test_seeded_admin_and_tutor_can_login_and_role_access_is_enforced(): void
     {
         $this->seed();
