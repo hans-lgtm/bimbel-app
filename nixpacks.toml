@@ -8,4 +8,4 @@ cmds = ["composer install --no-dev --optimize-autoloader --no-interaction"]
 cmds = ["echo 'Skipping Vite build (using Tailwind CDN)'"]
 
 [start]
-cmd = "php artisan storage:link || true && php artisan optimize:clear && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"
+cmd = "php artisan storage:link || true && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"
