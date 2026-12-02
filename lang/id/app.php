@@ -233,4 +233,12 @@ return [
     'demo_limit_reached' => 'Mode Demo: Anda hanya dapat menambahkan maksimal 1 data baru per sesi. Data demo dibersihkan otomatis setiap :minutes menit.',
     'demo_protected_account' => 'Mode Demo: Akun bawaan demo dilindungi dan tidak dapat diubah kata sandinya atau dihapus.',
     'demo_fill_hint' => 'Klik peran di bawah untuk mengisi email & kata sandi otomatis:',
+
+    // Web Push Notifications
+    'push_title' => 'Notifikasi Push Perangkat',
+    'push_desc' => 'Dapatkan pemberitahuan langsung di HP/browser jika ada kelas yang dibatalkan.',
+    'push_enable' => 'Aktifkan Notifikasi',
+    'push_disable' => 'Nonaktifkan',
+    'push_enabled_status' => 'Aktif di perangkat ini',
+    'push_blocked_status' => 'Izin notifikasi diblokir di pengaturan browser',
 ];

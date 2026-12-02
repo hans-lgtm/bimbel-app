@@ -233,4 +233,12 @@ return [
     'demo_limit_reached' => 'Demo Mode: You can create at most 1 new record per session. Non-seeded demo records are cleaned up automatically.',
     'demo_protected_account' => 'Demo Mode: Seeded demo accounts are protected from password changes or deletion.',
     'demo_fill_hint' => 'Click a role below to auto-fill credentials:',
+
+    // Web Push Notifications
+    'push_title' => 'Device Push Notifications',
+    'push_desc' => 'Receive instant alerts on your phone or browser when a class session is cancelled.',
+    'push_enable' => 'Enable Notifications',
+    'push_disable' => 'Disable',
+    'push_enabled_status' => 'Active on this device',
+    'push_blocked_status' => 'Notification permission is blocked in browser settings',
 ];

@@ -88,4 +88,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(TeachingSession::class, 'substitute_tutor_id');
     }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
 }

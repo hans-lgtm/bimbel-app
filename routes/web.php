@@ -7,6 +7,7 @@ use App\Http\Controllers\CourseClassController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstitutionSettingController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TuitionController;
 use App\Http\Controllers\TutorController;
@@ -56,6 +57,9 @@ Route::middleware('auth')->group(function () {
 
         return back();
     })->name('notifications.read');
+
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
 
     // Shared routes for Admin & Tutor
     Route::middleware('role:admin,tutor')->group(function () {

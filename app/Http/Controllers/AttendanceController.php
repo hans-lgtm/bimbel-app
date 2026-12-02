@@ -8,6 +8,7 @@ use App\Models\CourseClass;
 use App\Models\SessionNotification;
 use App\Models\TeachingSession;
 use App\Models\User;
+use App\Services\WebPushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -267,6 +268,15 @@ class AttendanceController extends Controller
                 } catch (\Throwable $e) {
                     report($e);
                 }
+            }
+
+            if ($student->user) {
+                app(WebPushService::class)->sendToUser($student->user, [
+                    'title' => $title,
+                    'body' => $message,
+                    'url' => route('dashboard'),
+                    'tag' => 'session-cancelled-' . $session->id,
+                ]);
             }
         }
     }

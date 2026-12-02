@@ -676,4 +676,43 @@ class BimbelManagementTest extends TestCase
         $this->actingAs($studentUser)->get('/dashboard')->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_student_can_manage_web_push_subscriptions_and_vapid_command_works(): void
+    {
+        $this->seed();
+        $studentUser = User::where('role', User::ROLE_STUDENT)->firstOrFail();
+
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/example-subscription-token';
+
+        $this->actingAs($studentUser)->postJson(route('push-subscriptions.store'), [
+            'endpoint' => $endpoint,
+            'keys' => [
+                'p256dh' => 'BOr7ExamplePublicKey12345',
+                'auth' => 'AuthSecret12345',
+            ],
+            'contentEncoding' => 'aes128gcm',
+        ])->assertOk()->assertJson(['status' => 'subscribed']);
+
+        $this->assertDatabaseHas('push_subscriptions', [
+            'user_id' => $studentUser->id,
+            'endpoint_hash' => hash('sha256', $endpoint),
+        ]);
+
+        // Unconfigured VAPID keys safely no-op without throwing
+        config(['webpush.vapid.public_key' => null, 'webpush.vapid.private_key' => null]);
+        $this->assertSame(0, app(\App\Services\WebPushService::class)->sendToUser($studentUser, [
+            'title' => 'Test',
+            'body' => 'Test body',
+        ]));
+
+        $this->actingAs($studentUser)->deleteJson(route('push-subscriptions.destroy'), [
+            'endpoint' => $endpoint,
+        ])->assertOk()->assertJson(['status' => 'unsubscribed']);
+
+        $this->assertDatabaseMissing('push_subscriptions', [
+            'endpoint_hash' => hash('sha256', $endpoint),
+        ]);
+
+        $this->artisan('webpush:vapid')->assertSuccessful();
+    }
 }
