@@ -108,7 +108,11 @@ class AttendanceController extends Controller
             'course_class_id' => ['required', 'exists:course_classes,id'],
             'session_date' => ['required', 'date'],
             'status' => ['required', Rule::in(TeachingSession::STATUSES)],
-            'substitute_tutor_id' => ['nullable', 'required_if:status,' . TeachingSession::STATUS_SUBSTITUTED, 'exists:users,id'],
+            'substitute_tutor_id' => [
+                'nullable',
+                'required_if:status,' . TeachingSession::STATUS_SUBSTITUTED,
+                Rule::exists('users', 'id')->where('role', User::ROLE_TUTOR),
+            ],
             'rescheduled_to' => ['nullable', 'required_if:status,' . TeachingSession::STATUS_RESCHEDULED, 'date'],
             'topic' => ['required', 'string', 'max:255'],
             'journal_notes' => ['nullable', 'string'],

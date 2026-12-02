@@ -594,4 +594,44 @@ class BimbelManagementTest extends TestCase
         Storage::disk('public')->assertMissing($photoPath);
         $this->assertDatabaseHas('students', ['id' => $seededStudent->id]);
     }
+
+    public function test_security_hardening_svg_sanitization_csv_formula_escaping_and_role_validation(): void
+    {
+        $this->seed();
+        Storage::fake('public');
+
+        $admin = User::where('email', 'admin@bimbel.test')->firstOrFail();
+
+        // 1. Malicious SVG logo upload is sanitized (strips <script> and onload)
+        $maliciousSvg = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert("xss")</script><rect width="10" height="10"/></svg>';
+        $svgFile = UploadedFile::fake()->createWithContent('evil.svg', $maliciousSvg);
+
+        $this->actingAs($admin)->put(route('settings.institution.update'), [
+            'institution_name' => 'Safe Academy',
+            'logo' => $svgFile,
+        ])->assertRedirect(route('settings.institution.edit'));
+
+        $storedSvg = Storage::disk('public')->get(InstitutionSetting::current()->logo_path);
+        $this->assertStringNotContainsString('<script>', $storedSvg);
+        $this->assertStringNotContainsString('onload=', $storedSvg);
+        $this->assertStringContainsString('<rect', $storedSvg);
+
+        // 2. CSV Formula Injection neutralization
+        $this->assertEquals("'=CMD()", \App\Support\CsvHelper::sanitizeCell('=CMD()'));
+        $this->assertEquals("'+1+1", \App\Support\CsvHelper::sanitizeCell('+1+1'));
+        $this->assertEquals("'-1", \App\Support\CsvHelper::sanitizeCell('-1'));
+        $this->assertEquals("'@SUM(A1)", \App\Support\CsvHelper::sanitizeCell('@SUM(A1)'));
+        $this->assertEquals('Normal Name', \App\Support\CsvHelper::sanitizeCell('Normal Name'));
+
+        // 3. Cannot assign a student user ID as substitute_tutor_id
+        $studentUser = User::where('role', User::ROLE_STUDENT)->firstOrFail();
+        $class = CourseClass::firstOrFail();
+        $this->actingAs($admin)->post('/attendances', [
+            'course_class_id' => $class->id,
+            'session_date' => now()->toDateString(),
+            'status' => 'substituted',
+            'substitute_tutor_id' => $studentUser->id,
+            'topic' => 'Test Invalid Tutor',
+        ])->assertSessionHasErrors('substitute_tutor_id');
+    }
 }

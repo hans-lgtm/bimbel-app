@@ -44,10 +44,26 @@ class InstitutionSettingController extends Controller
         }
 
         if ($request->hasFile('logo')) {
-            if ($logoPath) {
-                Storage::disk('public')->delete($logoPath);
+            $file = $request->file('logo');
+            $isSvg = strtolower((string) $file->getClientOriginalExtension()) === 'svg'
+                || str_contains((string) $file->getMimeType(), 'svg');
+
+            if ($isSvg) {
+                $sanitizedSvg = $this->sanitizeSvg((string) file_get_contents($file->getRealPath()));
+                if ($sanitizedSvg === null) {
+                    return back()->withErrors(['logo' => __('app.logo_mimes_error')]);
+                }
+                if ($logoPath) {
+                    Storage::disk('public')->delete($logoPath);
+                }
+                $logoPath = 'branding/logos/' . $file->hashName();
+                Storage::disk('public')->put($logoPath, $sanitizedSvg);
+            } else {
+                if ($logoPath) {
+                    Storage::disk('public')->delete($logoPath);
+                }
+                $logoPath = $file->store('branding/logos', 'public');
             }
-            $logoPath = $request->file('logo')->store('branding/logos', 'public');
         }
 
         $setting->update([
@@ -64,5 +80,27 @@ class InstitutionSettingController extends Controller
         return redirect()
             ->route('settings.institution.edit')
             ->with('success', __('app.settings_saved'));
+    }
+
+    /**
+     * Strip dangerous scripts, event handlers, and external/script URIs from uploaded SVG files.
+     */
+    private function sanitizeSvg(string $rawSvg): ?string
+    {
+        if (! str_contains(strtolower($rawSvg), '<svg')) {
+            return null;
+        }
+
+        // Remove dangerous elements (<script>, <foreignObject>, <iframe>, <object>, <embed>)
+        $cleaned = preg_replace('/<\s*(script|foreignObject|iframe|object|embed)\b[^>]*>.*?<\s*\/\s*\1\s*>/is', '', $rawSvg);
+        $cleaned = preg_replace('/<\s*(script|foreignObject|iframe|object|embed)\b[^>]*\/?\s*>/is', '', (string) $cleaned);
+
+        // Remove inline event handlers (onload=, onerror=, onclick=, etc.)
+        $cleaned = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', (string) $cleaned);
+
+        // Neutralize javascript: and data:text/html URIs in href/xlink:href
+        $cleaned = preg_replace('/\b(xlink:)?href\s*=\s*(["\'])\s*(javascript:|data:text\/html)[^"\']*\2/i', '$1href=$2#$2', (string) $cleaned);
+
+        return trim((string) $cleaned) !== '' ? $cleaned : null;
     }
 }

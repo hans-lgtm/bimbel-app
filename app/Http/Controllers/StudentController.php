@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CourseClass;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\CsvHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -210,7 +211,7 @@ class StudentController extends Controller
 
             foreach ($students as $student) {
                 $pct = $student->attendancePercentage();
-                fputcsv($handle, [
+                fputcsv($handle, CsvHelper::sanitizeRow([
                     $student->student_number,
                     $student->full_name,
                     $student->genderLabel(),
@@ -222,7 +223,7 @@ class StudentController extends Controller
                     $student->courseClasses->pluck('name')->implode('; '),
                     $pct !== null ? $pct . '%' : '-',
                     $student->is_active ? 'Aktif' : 'Nonaktif',
-                ]);
+                ]));
             }
 
             fclose($handle);
@@ -255,6 +256,10 @@ class StudentController extends Controller
 
         if (! $lines || count($lines) < 2) {
             return back()->with('error', 'File CSV kosong atau tidak memiliki baris data.');
+        }
+
+        if (count($lines) > 1001) {
+            return back()->with('error', 'Maksimal 1.000 baris data per import CSV.');
         }
 
         $firstLine = ltrim($lines[0], "\xEF\xBB\xBF");

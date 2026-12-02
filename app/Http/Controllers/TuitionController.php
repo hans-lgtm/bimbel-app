@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Program;
 use App\Models\Student;
 use App\Models\Tuition;
+use App\Support\CsvHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -226,7 +227,7 @@ class TuitionController extends Controller
             ]);
 
             foreach ($tuitions as $t) {
-                fputcsv($handle, [
+                fputcsv($handle, CsvHelper::sanitizeRow([
                     $t->invoice_number,
                     $t->student->student_number,
                     $t->student->full_name,
@@ -237,7 +238,7 @@ class TuitionController extends Controller
                     $t->status === Tuition::STATUS_PAID ? 'Lunas' : 'Belum Lunas',
                     $t->paid_at?->format('Y-m-d') ?? '',
                     $t->paymentMethodLabel(),
-                ]);
+                ]));
             }
 
             fclose($handle);

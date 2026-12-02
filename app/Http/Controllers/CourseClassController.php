@@ -7,6 +7,7 @@ use App\Models\Program;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CourseClassController extends Controller
@@ -94,7 +95,7 @@ class CourseClassController extends Controller
     {
         return $request->validate([
             'program_id' => ['required', 'exists:programs,id'],
-            'tutor_id' => ['nullable', 'exists:users,id'],
+            'tutor_id' => ['nullable', Rule::exists('users', 'id')->where('role', User::ROLE_TUTOR)],
             'name' => ['required', 'string', 'max:255'],
             'schedule_days' => ['required', 'string', 'max:100'],
             'start_time' => ['required', 'date_format:H:i'],
