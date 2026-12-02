@@ -1,6 +1,6 @@
 @php
     $user = auth()->user();
-    $autoOpen = $user->needsOnboarding();
+    $storageKey = 'bimbel_onboarding_seen_v1_' . $user->role;
 
     if ($user->isAdmin()) {
         $guideTitle = __('app.guide_title');
@@ -92,9 +92,9 @@
 @endphp
 
 <div id="onboarding-modal"
-     data-auto-open="{{ $autoOpen ? 'true' : 'false' }}"
+     data-storage-key="{{ $storageKey }}"
      data-role="{{ $user->role }}"
-     class="fixed inset-0 z-50 bg-slate-950/50 {{ $autoOpen ? 'flex' : 'hidden' }} items-center justify-center p-4">
+     class="fixed inset-0 z-50 bg-slate-950/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full overflow-hidden shadow-lg">
         <!-- Header -->
         <div class="px-6 py-5 border-b border-slate-200 bg-stone-50/70 flex items-start justify-between gap-4">
@@ -175,6 +175,39 @@
     (function () {
         let currentStep = 0;
         const totalSteps = {{ count($guideSteps) }};
+        const storageKey = @json($storageKey);
+
+        function hasSeenOnboarding() {
+            try {
+                if (window.localStorage) {
+                    return window.localStorage.getItem(storageKey) === '1';
+                }
+            } catch (e) {}
+
+            try {
+                if (window.sessionStorage) {
+                    return window.sessionStorage.getItem(storageKey) === '1';
+                }
+            } catch (e) {}
+
+            return Boolean(window['__' + storageKey]);
+        }
+
+        function markOnboardingSeen() {
+            window['__' + storageKey] = true;
+
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(storageKey, '1');
+                }
+            } catch (e) {}
+
+            try {
+                if (window.sessionStorage) {
+                    window.sessionStorage.setItem(storageKey, '1');
+                }
+            } catch (e) {}
+        }
 
         window.openOnboardingGuide = function () {
             currentStep = 0;
@@ -209,13 +242,7 @@
             modal.classList.remove('flex');
 
             if (persist) {
-                fetch('{{ route('onboarding.complete') }}', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                    },
-                }).catch(() => {});
+                markOnboardingSeen();
             }
         };
 
@@ -231,6 +258,10 @@
             document.getElementById('onboarding-prev-btn').classList.toggle('hidden', currentStep === 0);
             document.getElementById('onboarding-next-btn').classList.toggle('hidden', currentStep === totalSteps - 1);
             document.getElementById('onboarding-finish-btn').classList.toggle('hidden', currentStep !== totalSteps - 1);
+        }
+
+        if (!hasSeenOnboarding()) {
+            window.openOnboardingGuide();
         }
     })();
 </script>

@@ -276,19 +276,21 @@ class BimbelManagementTest extends TestCase
         $admin = User::where('email', 'admin@bimbel.test')->firstOrFail();
         $tutor = User::where('email', 'budi@bimbel.test')->firstOrFail();
         $studentUser = User::where('email', 'siswa@bimbel.test')->firstOrFail();
-        $this->assertNull($admin->onboarding_completed_at);
 
-        // Admin sees admin-tailored guide steps & quick links
+        // Admin sees admin-tailored guide steps, localStorage key & reopen button
         $this->actingAs($admin)->get('/dashboard')
             ->assertOk()
-            ->assertSee('data-auto-open="true"', false)
+            ->assertSee('data-storage-key="bimbel_onboarding_seen_v1_admin"', false)
             ->assertSee('data-role="admin"', false)
+            ->assertSee('window.localStorage', false)
+            ->assertSee('openOnboardingGuide()', false)
             ->assertSee('Panduan Fitur')
             ->assertSee('Rekap Honor Tutor');
 
         // Tutor sees tutor-tailored guide steps without admin-only links
         $this->actingAs($tutor)->get('/dashboard')
             ->assertOk()
+            ->assertSee('data-storage-key="bimbel_onboarding_seen_v1_tutor"', false)
             ->assertSee('data-role="tutor"', false)
             ->assertSee('Panduan Cepat untuk Tutor')
             ->assertDontSee('Identitas Lembaga, Logo &amp; Bahasa', false);
@@ -296,20 +298,9 @@ class BimbelManagementTest extends TestCase
         // Student sees student-tailored guide steps
         $this->actingAs($studentUser)->get('/dashboard')
             ->assertOk()
+            ->assertSee('data-storage-key="bimbel_onboarding_seen_v1_student"', false)
             ->assertSee('data-role="student"', false)
             ->assertSee('Selamat Datang di Portal Siswa');
-
-        // Completing onboarding persists timestamp and disables auto-open
-        $this->actingAs($admin)->postJson(route('onboarding.complete'))
-            ->assertOk()
-            ->assertJson(['status' => 'ok']);
-
-        $this->assertNotNull($admin->fresh()->onboarding_completed_at);
-
-        $this->actingAs($admin->fresh())->get('/dashboard')
-            ->assertOk()
-            ->assertSee('data-auto-open="false"', false)
-            ->assertSee('openOnboardingGuide()', false);
     }
 
     public function test_artisan_command_generates_one_student_account(): void
