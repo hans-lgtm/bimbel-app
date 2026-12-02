@@ -13,9 +13,10 @@ use App\Http\Controllers\TutorController;
 use App\Http\Middleware\SetLocale;
 use App\Models\SessionNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('dashboard'));
+Route::get('/', fn () => Auth::check() ? redirect()->route('dashboard') : redirect()->route('login'));
 
 Route::get('/locale/{locale}', function (Request $request, string $locale) {
     abort_unless(in_array($locale, SetLocale::SUPPORTED_LOCALES, true), 404);

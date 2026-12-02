@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 \App\Http\Middleware\EnsureDatabaseReady::class,
             ],
             append: [
+                \App\Http\Middleware\EnsureCleanSessionAndNoCache::class,
                 \App\Http\Middleware\SetLocale::class,
             ],
         );

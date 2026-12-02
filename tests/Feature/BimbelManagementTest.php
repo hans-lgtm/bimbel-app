@@ -653,4 +653,28 @@ class BimbelManagementTest extends TestCase
         \App\Support\DatabaseResilience::ensureConnected();
         $this->assertTrue(true);
     }
+
+    public function test_new_visitors_start_as_guest_and_inactive_sessions_are_invalidated(): void
+    {
+        $this->seed();
+
+        // 1. Fresh visitor hitting / or /dashboard is never auto-logged in
+        $this->get('/')->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->get('/dashboard')->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $loginResponse = $this->get('/login');
+        $loginResponse->assertOk();
+        $this->assertStringContainsString('no-store', (string) $loginResponse->headers->get('Cache-Control'));
+        $this->assertGuest();
+
+        // 2. Inactive user session is cleanly logged out and redirected to /login
+        $studentUser = User::where('role', User::ROLE_STUDENT)->firstOrFail();
+        $studentUser->update(['is_active' => false]);
+
+        $this->actingAs($studentUser)->get('/dashboard')->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
 }
