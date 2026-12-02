@@ -631,4 +631,26 @@ class BimbelManagementTest extends TestCase
             'topic' => 'Test Invalid Tutor',
         ])->assertSessionHasErrors('substitute_tutor_id');
     }
+
+    public function test_database_resilience_config_and_transient_error_detection(): void
+    {
+        if (extension_loaded('pdo_mysql')) {
+            $options = config('database.connections.mysql.options');
+            $this->assertArrayHasKey(\PDO::ATTR_TIMEOUT, $options);
+            $this->assertGreaterThanOrEqual(10, $options[\PDO::ATTR_TIMEOUT]);
+        }
+
+        $this->assertTrue(\App\Support\DatabaseResilience::isTransientConnectionError(
+            new \PDOException('SQLSTATE[HY000] [2002] Connection refused', 2002)
+        ));
+        $this->assertTrue(\App\Support\DatabaseResilience::isTransientConnectionError(
+            new \PDOException('SQLSTATE[HY000] [2006] MySQL server has gone away', 2006)
+        ));
+        $this->assertFalse(\App\Support\DatabaseResilience::isTransientConnectionError(
+            new \PDOException('SQLSTATE[HY000] [1045] Access denied for user', 1045)
+        ));
+
+        \App\Support\DatabaseResilience::ensureConnected();
+        $this->assertTrue(true);
+    }
 }
