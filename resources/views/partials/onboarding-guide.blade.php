@@ -94,12 +94,12 @@
 <div id="onboarding-modal"
      data-storage-key="{{ $storageKey }}"
      data-role="{{ $user->role }}"
-     class="fixed inset-0 z-50 bg-slate-950/50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full overflow-hidden shadow-lg">
+     class="fixed inset-0 z-50 bg-slate-950/50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-lg my-auto">
         <!-- Header -->
-        <div class="px-6 py-5 border-b border-slate-200 bg-stone-50/70 flex items-start justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
+        <div class="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 bg-stone-50/70 flex items-start justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">
                         {{ __('app.guide_badge') }}
                     </span>
@@ -107,16 +107,16 @@
                         {{ $user->roleLabel() }}
                     </span>
                 </div>
-                <h2 class="text-base font-bold text-slate-900 mt-2 tracking-tight">{{ $guideTitle }}</h2>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-2 tracking-tight">{{ $guideTitle }}</h2>
                 <p class="text-xs text-slate-500 mt-0.5">{{ $guideSubtitle }}</p>
             </div>
-            <button type="button" onclick="dismissOnboarding(true)" class="text-slate-400 hover:text-slate-700 p-1 rounded" aria-label="Close">
+            <button type="button" onclick="dismissOnboarding(true)" class="text-slate-400 hover:text-slate-700 p-1 rounded shrink-0" aria-label="Close">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
         <!-- Step Content -->
-        <div class="p-6">
+        <div class="p-4 sm:p-6 overflow-y-auto flex-1 min-w-0">
             @foreach($guideSteps as $index => $step)
                 <div class="onboarding-step {{ $index === 0 ? '' : 'hidden' }}" data-step="{{ $index }}">
                     <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
@@ -148,12 +148,12 @@
         </div>
 
         <!-- Footer Controls -->
-        <div class="px-6 py-4 border-t border-slate-200 bg-stone-50/70 flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="dismissOnboarding(true)" class="text-xs font-medium text-slate-500 hover:text-slate-800">
+        <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-slate-200 bg-stone-50/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="dismissOnboarding(true)" class="text-xs font-medium text-slate-500 hover:text-slate-800 shrink-0">
                 {{ __('app.guide_skip') }}
             </button>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <button type="button" id="onboarding-prev-btn" onclick="prevOnboardingStep()"
                     class="hidden px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-stone-50 text-slate-700 text-xs font-semibold">
                     {{ __('app.guide_prev') }}

@@ -560,17 +560,16 @@ class BimbelManagementTest extends TestCase
 
         $this->assertDatabaseHas('programs', ['code' => 'DEMO-01', 'is_seeded' => false]);
 
-        // 2nd creation is blocked by EnforceDemoLimits
+        // 2nd creation also succeeds in DEMO_MODE (no creation cap)
         $this->actingAs($admin)->post(route('programs.store'), [
             'code' => 'DEMO-02',
             'name' => 'Program Demo Dua',
             'monthly_fee' => 250000,
             'duration_months' => 3,
             'is_active' => '1',
-        ])->assertRedirect()
-            ->assertSessionHas('error');
+        ])->assertRedirect(route('programs.index'));
 
-        $this->assertDatabaseMissing('programs', ['code' => 'DEMO-02']);
+        $this->assertDatabaseHas('programs', ['code' => 'DEMO-02', 'is_seeded' => false]);
 
         // Create an expired non-seeded student with photo and verify demo:cleanup removes it while keeping seeded records
         $photo = UploadedFile::fake()->image('demo-avatar.jpg', 200, 200);

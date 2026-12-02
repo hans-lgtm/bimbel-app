@@ -24,13 +24,17 @@
             }
         }
     </script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { max-width: 100%; overflow-x: clip; }
+    </style>
 </head>
-<body class="min-h-screen bg-stone-100 flex items-center justify-center p-4 text-slate-900">
-    <div class="w-full max-w-md">
-        <div class="bg-white rounded-xl border border-slate-200 p-8 shadow-xs">
-            <div class="mb-7 border-b border-slate-100 pb-5">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="inline-flex items-center gap-2.5">
+<body class="min-h-screen bg-stone-100 flex items-center justify-center p-3 sm:p-4 text-slate-900">
+    <div class="w-full max-w-md min-w-0">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-8 shadow-xs">
+            <div class="mb-6 sm:mb-7 border-b border-slate-100 pb-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="inline-flex items-center gap-2.5 min-w-0">
                         @if($institution->logoUrl())
                             <div class="w-9 h-9 rounded-md border border-slate-200 bg-white flex items-center justify-center overflow-hidden p-0.5">
                                 <img src="{{ $institution->logoUrl() }}" alt="{{ $institution->institution_name }}" class="max-w-full max-h-full object-contain">

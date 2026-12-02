@@ -72,12 +72,12 @@
                 </div>
                 <div class="divide-y divide-slate-100">
                     @forelse($student->courseClasses as $class)
-                        <div class="px-5 py-3.5 flex items-center justify-between gap-4">
-                            <div>
-                                <p class="font-semibold text-sm text-slate-900">{{ $class->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $class->program->name }} • Tutor: {{ $class->tutor?->name ?? '-' }}</p>
+                        <div class="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-sm text-slate-900 truncate">{{ $class->name }}</p>
+                                <p class="text-xs text-slate-500 truncate">{{ $class->program->name }} • Tutor: {{ $class->tutor?->name ?? '-' }}</p>
                             </div>
-                            <div class="text-right text-xs">
+                            <div class="sm:text-right text-xs shrink-0">
                                 <p class="font-medium text-slate-900">{{ $class->schedule_days }}</p>
                                 <p class="font-mono text-slate-500">{{ $class->scheduleTimeRange() }} ({{ $class->room ?: 'Umum' }})</p>
                             </div>
@@ -95,9 +95,9 @@
                 </div>
                 <div class="divide-y divide-slate-100">
                     @forelse($student->tuitions as $tuition)
-                        <div class="px-5 py-3.5 flex items-center justify-between gap-4">
-                            <div>
-                                <p class="font-semibold text-sm text-slate-900">{{ $tuition->periodLabel() }}</p>
+                        <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-sm text-slate-900 truncate">{{ $tuition->periodLabel() }}</p>
                                 <p class="text-xs font-mono text-slate-500">{{ $tuition->invoice_number }} • {{ $tuition->formattedAmount() }}</p>
                             </div>
                             <span class="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold {{ $tuition->status === 'paid' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-orange-50 text-orange-700 border border-orange-200' }}">

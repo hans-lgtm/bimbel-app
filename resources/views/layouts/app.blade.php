@@ -26,11 +26,13 @@
         }
     </script>
     <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { max-width: 100%; overflow-x: clip; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
     </style>
 </head>
 <body class="bg-[#F7F6F3] text-slate-900 antialiased selection:bg-orange-100 selection:text-orange-900">
-    <div class="min-h-screen flex">
+    <div class="min-h-screen flex max-w-full overflow-x-clip">
         <!-- Mobile sidebar backdrop -->
         <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-30 bg-slate-950/40 hidden lg:hidden"></div>
 
@@ -125,46 +127,46 @@
         </aside>
 
         <!-- Main content -->
-        <div class="flex-1 flex flex-col min-w-0">
-            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between sticky top-0 z-20">
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-md text-slate-600 hover:bg-stone-100">
+        <div class="flex-1 flex flex-col min-w-0 max-w-full">
+            <header class="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sticky top-0 z-20 max-w-full">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                    <button type="button" onclick="toggleSidebar()" class="lg:hidden shrink-0 -ml-1 p-2 rounded-md text-slate-600 hover:bg-stone-100" aria-label="Menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">@yield('header', 'Dashboard')</h1>
+                    <h1 class="text-sm sm:text-lg font-bold text-slate-900 tracking-tight truncate min-w-0">@yield('header', 'Dashboard')</h1>
                 </div>
 
-                <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                     @if(config('app.demo_mode'))
-                        <span class="hidden sm:inline-flex items-center px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200">
+                        <span class="hidden sm:inline-flex items-center px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200 shrink-0">
                             {{ __('app.demo_mode_badge') }}
                         </span>
                     @endif
-                    <button type="button" onclick="openOnboardingGuide()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-stone-100 border border-slate-200 transition">
-                        <svg class="w-3.5 h-3.5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <button type="button" onclick="openOnboardingGuide()" class="inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-stone-100 border border-slate-200 transition shrink-0" title="{{ __('app.feature_guide') }}">
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-orange-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span class="hidden md:inline">{{ __('app.feature_guide') }}</span>
                     </button>
 
                     <!-- Language Switcher (ID / EN) -->
-                    <div class="inline-flex items-center rounded-md border border-slate-200 bg-stone-50 p-0.5 text-[11px] font-bold">
-                        <a href="{{ route('locale.switch', 'id') }}" class="px-2 py-1 rounded transition {{ app()->getLocale() === 'id' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900' }}">ID</a>
-                        <a href="{{ route('locale.switch', 'en') }}" class="px-2 py-1 rounded transition {{ app()->getLocale() === 'en' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900' }}">EN</a>
+                    <div class="inline-flex items-center rounded-md border border-slate-200 bg-stone-50 p-0.5 text-[10px] sm:text-[11px] font-bold shrink-0">
+                        <a href="{{ route('locale.switch', 'id') }}" class="px-1.5 sm:px-2 py-1 rounded transition {{ app()->getLocale() === 'id' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900' }}">ID</a>
+                        <a href="{{ route('locale.switch', 'en') }}" class="px-1.5 sm:px-2 py-1 rounded transition {{ app()->getLocale() === 'en' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900' }}">EN</a>
                     </div>
 
-                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border {{ auth()->user()->isAdmin() ? 'bg-slate-900 text-white border-slate-900' : (auth()->user()->isTutor() ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-stone-100 text-slate-700 border-slate-200') }}">
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border shrink-0 {{ auth()->user()->isAdmin() ? 'bg-slate-900 text-white border-slate-900' : (auth()->user()->isTutor() ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-stone-100 text-slate-700 border-slate-200') }}">
                         {{ auth()->user()->roleLabel() }}
                     </span>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                         @csrf
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 border border-slate-200 transition">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <button type="submit" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 border border-slate-200 transition">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span>{{ __('app.logout') }}</span>
                         </button>
                     </form>
                 </div>
             </header>
 
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <main class="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
                 @if(session('success'))
                     <div class="mb-6 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
