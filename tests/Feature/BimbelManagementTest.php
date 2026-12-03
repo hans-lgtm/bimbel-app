@@ -715,4 +715,56 @@ class BimbelManagementTest extends TestCase
 
         $this->artisan('webpush:vapid')->assertSuccessful();
     }
+
+    public function test_both_admin_and_tutor_trigger_web_push_when_cancelling_class_session(): void
+    {
+        $this->seed();
+
+        $admin = User::where('email', 'admin@bimbel.test')->firstOrFail();
+        $tutor = User::where('email', 'budi@bimbel.test')->firstOrFail();
+        $studentUser = User::where('email', 'siswa@bimbel.test')->firstOrFail();
+        $class = CourseClass::where('tutor_id', $tutor->id)->firstOrFail();
+
+        \App\Models\PushSubscription::create([
+            'user_id' => $studentUser->id,
+            'endpoint' => 'https://fcm.googleapis.com/fcm/send/tutor-cancel-test',
+            'endpoint_hash' => hash('sha256', 'https://fcm.googleapis.com/fcm/send/tutor-cancel-test'),
+            'public_key' => 'BOr7ExamplePublicKey12345',
+            'auth_token' => 'AuthSecret12345',
+        ]);
+
+        $notifiedUserIds = [];
+        $mockPush = \Mockery::mock(\App\Services\WebPushService::class);
+        $mockPush->shouldReceive('sendToUser')
+            ->atLeast()->times(2)
+            ->withArgs(function (User $u, array $payload) use (&$notifiedUserIds) {
+                $notifiedUserIds[] = $u->id;
+
+                return ! empty($payload['title']);
+            })
+            ->andReturn(1);
+        $this->app->instance(\App\Services\WebPushService::class, $mockPush);
+
+        // 1. Tutor cancels their own class session
+        $this->actingAs($tutor)->post('/attendances', [
+            'course_class_id' => $class->id,
+            'session_date' => now()->addDays(2)->toDateString(),
+            'status' => 'cancelled',
+            'topic' => 'Tutor Berhalangan',
+            'journal_notes' => 'Diganti minggu depan',
+        ])->assertRedirect();
+
+        $this->assertContains($studentUser->id, $notifiedUserIds);
+        $notifiedUserIds = [];
+
+        // 2. Admin cancels another date on the same class session
+        $this->actingAs($admin)->post('/attendances', [
+            'course_class_id' => $class->id,
+            'session_date' => now()->addDays(3)->toDateString(),
+            'status' => 'cancelled',
+            'topic' => 'Libur Lembaga',
+        ])->assertRedirect();
+
+        $this->assertContains($studentUser->id, $notifiedUserIds);
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PushSubscription;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 
@@ -71,6 +72,11 @@ class WebPushService
                 if ($report->isSubscriptionExpired()) {
                     $endpoint = $report->getEndpoint();
                     PushSubscription::where('endpoint_hash', hash('sha256', $endpoint))->delete();
+                } else {
+                    Log::warning('Web Push delivery failed', [
+                        'user_id' => $user->id,
+                        'reason' => $report->getReason(),
+                    ]);
                 }
             }
 

@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\SessionCancelledMail;
 use App\Models\Attendance;
 use App\Models\CourseClass;
 use App\Models\SessionNotification;
 use App\Models\TeachingSession;
 use App\Models\User;
-use App\Services\WebPushService;
+use App\Services\SessionCancellationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -165,9 +163,7 @@ class AttendanceController extends Controller
             if (! $session->isBillableForHonor()) {
                 $session->attendances()->delete();
 
-                if ($session->status === TeachingSession::STATUS_CANCELLED) {
-                    $this->dispatchCancellationNotifications($session, $courseClass);
-                } else {
+                if ($session->status !== TeachingSession::STATUS_CANCELLED) {
                     SessionNotification::where('teaching_session_id', $session->id)
                         ->where('type', SessionNotification::TYPE_CANCELLED)
                         ->delete();
@@ -202,6 +198,10 @@ class AttendanceController extends Controller
             return $session;
         });
 
+        if ($session->status === TeachingSession::STATUS_CANCELLED) {
+            app(SessionCancellationService::class)->notifyEnrolledStudents($session, $courseClass, $user);
+        }
+
         return redirect()
             ->route('attendances.show', $session)
             ->with('success', 'Absensi siswa dan jurnal mengajar berhasil disimpan.');
@@ -220,61 +220,5 @@ class AttendanceController extends Controller
             'session' => $session,
             'statusLabels' => Attendance::STATUS_LABELS,
         ]);
-    }
-
-    /**
-     * Create targeted in-app notifications (and safely send external emails) only for active students enrolled in this class.
-     */
-    private function dispatchCancellationNotifications(TeachingSession $session, CourseClass $courseClass): void
-    {
-        $session->loadMissing('courseClass');
-        $enrolledStudents = $courseClass->students()
-            ->with('user')
-            ->where('is_active', true)
-            ->get();
-
-        $title = __('app.cancel_notif_title', [
-            'class' => $courseClass->name,
-            'date' => $session->session_date->format('d/m/Y'),
-        ]);
-        $message = $session->topic . ($session->journal_notes ? " — {$session->journal_notes}" : '');
-
-        foreach ($enrolledStudents as $student) {
-            $notification = SessionNotification::firstOrCreate(
-                [
-                    'teaching_session_id' => $session->id,
-                    'student_id' => $student->id,
-                    'type' => SessionNotification::TYPE_CANCELLED,
-                ],
-                [
-                    'title' => $title,
-                    'message' => $message,
-                    'email_sent' => false,
-                ]
-            );
-
-            if (! $notification->wasRecentlyCreated) {
-                $notification->update([
-                    'title' => $title,
-                    'message' => $message,
-                ]);
-            } elseif ($student->hasExternalEmail()) {
-                try {
-                    Mail::to($student->user->email)->send(new SessionCancelledMail($session, $student));
-                    $notification->update(['email_sent' => true]);
-                } catch (\Throwable $e) {
-                    report($e);
-                }
-            }
-
-            if ($student->user) {
-                app(WebPushService::class)->sendToUser($student->user, [
-                    'title' => $title,
-                    'body' => $message,
-                    'url' => route('dashboard'),
-                    'tag' => 'session-cancelled-' . $session->id,
-                ]);
-            }
-        }
     }
 }
