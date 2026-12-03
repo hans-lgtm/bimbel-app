@@ -26,36 +26,53 @@
 
         @if(config('webpush.vapid.public_key'))
             <!-- Device Web Push Notification Opt-in -->
-            <div id="push-notif-card" class="hidden bg-white rounded-lg border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div id="push-notif-card" class="bg-white rounded-lg border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="min-w-0">
                     <h3 class="font-bold text-sm text-slate-900">{{ __('app.push_title') }}</h3>
                     <p id="push-notif-desc" class="text-xs text-slate-500 mt-0.5">{{ __('app.push_desc') }}</p>
+                    <p id="push-notif-feedback" class="hidden text-xs mt-1.5 font-medium"></p>
                 </div>
-                <div class="shrink-0 flex items-center gap-2">
+                <div class="shrink-0 flex flex-wrap items-center gap-2">
                     <span id="push-notif-badge" class="hidden px-2.5 py-1 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {{ __('app.push_enabled_status') }}
                     </span>
-                    <button type="button" id="push-enable-btn" onclick="enableWebPush()"
-                        class="hidden px-3.5 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold border-b-2 border-orange-500 transition">
+                    <button type="button" id="push-enable-btn"
+                        class="px-3.5 py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-semibold border-b-2 border-orange-500 transition">
                         {{ __('app.push_enable') }}
                     </button>
-                    <button type="button" id="push-disable-btn" onclick="disableWebPush()"
-                        class="hidden px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-stone-50 text-slate-700 text-xs font-semibold transition">
+                    <button type="button" id="push-disable-btn"
+                        class="hidden px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-stone-50 disabled:opacity-60 text-slate-700 text-xs font-semibold transition">
                         {{ __('app.push_disable') }}
                     </button>
                 </div>
             </div>
             <script>
                 (function () {
-                    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-                        return;
-                    }
-
-                    const vapidPublicKey = @json(config('webpush.vapid.public_key'));
-                    const csrfToken = @json(csrf_token());
+                    const vapidPublicKey = (@json(config('webpush.vapid.public_key')) || '').trim();
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @json(csrf_token());
                     const storeUrl = @json(route('push-subscriptions.store'));
                     const destroyUrl = @json(route('push-subscriptions.destroy'));
-                    const blockedText = @json(__('app.push_blocked_status'));
+                    const labels = {
+                        enable: @json(__('app.push_enable')),
+                        enabling: @json(__('app.push_enabling')),
+                        blocked: @json(__('app.push_blocked_status')),
+                        dismissed: @json(__('app.push_permission_dismissed')),
+                        unsupported: @json(__('app.push_unsupported_status')),
+                        enabledFeedback: @json(__('app.push_enabled_feedback')),
+                        disabledFeedback: @json(__('app.push_disabled_feedback')),
+                        errorPrefix: @json(__('app.push_error_prefix')),
+                    };
+
+                    const enableBtn = document.getElementById('push-enable-btn');
+                    const disableBtn = document.getElementById('push-disable-btn');
+                    const badge = document.getElementById('push-notif-badge');
+                    const desc = document.getElementById('push-notif-desc');
+                    const feedback = document.getElementById('push-notif-feedback');
+
+                    function showFeedback(message, isError) {
+                        feedback.textContent = message;
+                        feedback.className = 'text-xs mt-1.5 font-medium ' + (isError ? 'text-red-600' : 'text-emerald-700');
+                    }
 
                     function urlBase64ToUint8Array(base64String) {
                         const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -68,24 +85,36 @@
                         return outputArray;
                     }
 
+                    async function getServiceWorkerRegistration() {
+                        const existing = await navigator.serviceWorker.getRegistration('/');
+                        if (!existing) {
+                            await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                        }
+
+                        return await Promise.race([
+                            navigator.serviceWorker.ready,
+                            new Promise((_, reject) => setTimeout(() => reject(new Error('Service Worker timeout')), 10000)),
+                        ]);
+                    }
+
                     async function syncPushUi() {
-                        const card = document.getElementById('push-notif-card');
-                        const enableBtn = document.getElementById('push-enable-btn');
-                        const disableBtn = document.getElementById('push-disable-btn');
-                        const badge = document.getElementById('push-notif-badge');
-                        const desc = document.getElementById('push-notif-desc');
-
-                        card.classList.remove('hidden');
-
-                        if (Notification.permission === 'denied') {
-                            desc.textContent = blockedText;
+                        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+                            desc.textContent = labels.unsupported;
                             enableBtn.classList.add('hidden');
                             disableBtn.classList.add('hidden');
                             badge.classList.add('hidden');
                             return;
                         }
 
-                        const reg = await navigator.serviceWorker.ready;
+                        if (Notification.permission === 'denied') {
+                            desc.textContent = labels.blocked;
+                            enableBtn.classList.add('hidden');
+                            disableBtn.classList.add('hidden');
+                            badge.classList.add('hidden');
+                            return;
+                        }
+
+                        const reg = await getServiceWorkerRegistration();
                         const sub = await reg.pushManager.getSubscription();
 
                         if (sub) {
@@ -99,15 +128,29 @@
                         }
                     }
 
-                    window.enableWebPush = async function () {
+                    async function enableWebPush() {
+                        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+                            showFeedback(labels.unsupported, true);
+                            return;
+                        }
+
+                        enableBtn.disabled = true;
+                        enableBtn.textContent = labels.enabling;
+                        feedback.classList.add('hidden');
+
                         try {
                             const permission = await Notification.requestPermission();
-                            if (permission !== 'granted') {
+                            if (permission === 'denied') {
                                 await syncPushUi();
+                                showFeedback(labels.blocked, true);
+                                return;
+                            }
+                            if (permission !== 'granted') {
+                                showFeedback(labels.dismissed, true);
                                 return;
                             }
 
-                            const reg = await navigator.serviceWorker.ready;
+                            const reg = await getServiceWorkerRegistration();
                             let sub = await reg.pushManager.getSubscription();
                             if (!sub) {
                                 sub = await reg.pushManager.subscribe({
@@ -121,8 +164,9 @@
                                 payload.contentEncoding = PushManager.supportedContentEncodings[0];
                             }
 
-                            await fetch(storeUrl, {
+                            const res = await fetch(storeUrl, {
                                 method: 'POST',
+                                credentials: 'same-origin',
                                 headers: {
                                     'Content-Type': 'application/json',
                                     'Accept': 'application/json',
@@ -131,17 +175,33 @@
                                 body: JSON.stringify(payload),
                             });
 
-                            await syncPushUi();
-                        } catch (e) {}
-                    };
+                            if (!res.ok) {
+                                await sub.unsubscribe().catch(() => {});
+                                const errBody = await res.json().catch(() => ({}));
+                                throw new Error(errBody.message || ('HTTP ' + res.status));
+                            }
 
-                    window.disableWebPush = async function () {
+                            await syncPushUi();
+                            showFeedback(labels.enabledFeedback, false);
+                        } catch (e) {
+                            showFeedback(labels.errorPrefix + ': ' + (e && e.message ? e.message : 'Unknown error'), true);
+                        } finally {
+                            enableBtn.disabled = false;
+                            enableBtn.textContent = labels.enable;
+                        }
+                    }
+
+                    async function disableWebPush() {
+                        disableBtn.disabled = true;
+                        feedback.classList.add('hidden');
+
                         try {
-                            const reg = await navigator.serviceWorker.ready;
+                            const reg = await getServiceWorkerRegistration();
                             const sub = await reg.pushManager.getSubscription();
                             if (sub) {
-                                await fetch(destroyUrl, {
+                                const res = await fetch(destroyUrl, {
                                     method: 'DELETE',
+                                    credentials: 'same-origin',
                                     headers: {
                                         'Content-Type': 'application/json',
                                         'Accept': 'application/json',
@@ -149,15 +209,29 @@
                                     },
                                     body: JSON.stringify({ endpoint: sub.endpoint }),
                                 });
+                                if (!res.ok) {
+                                    const errBody = await res.json().catch(() => ({}));
+                                    throw new Error(errBody.message || ('HTTP ' + res.status));
+                                }
                                 await sub.unsubscribe();
                             }
                             await syncPushUi();
-                        } catch (e) {}
-                    };
+                            showFeedback(labels.disabledFeedback, false);
+                        } catch (e) {
+                            showFeedback(labels.errorPrefix + ': ' + (e && e.message ? e.message : 'Unknown error'), true);
+                        } finally {
+                            disableBtn.disabled = false;
+                        }
+                    }
 
-                    window.addEventListener('load', () => {
-                        syncPushUi().catch(() => {});
-                    });
+                    enableBtn.addEventListener('click', enableWebPush);
+                    disableBtn.addEventListener('click', disableWebPush);
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', () => syncPushUi().catch((e) => showFeedback(labels.errorPrefix + ': ' + e.message, true)));
+                    } else {
+                        syncPushUi().catch((e) => showFeedback(labels.errorPrefix + ': ' + e.message, true));
+                    }
                 })();
             </script>
         @endif

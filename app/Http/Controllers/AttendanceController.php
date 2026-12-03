@@ -258,10 +258,7 @@ class AttendanceController extends Controller
                     'title' => $title,
                     'message' => $message,
                 ]);
-                continue;
-            }
-
-            if ($student->hasExternalEmail()) {
+            } elseif ($student->hasExternalEmail()) {
                 try {
                     Mail::to($student->user->email)->send(new SessionCancelledMail($session, $student));
                     $notification->update(['email_sent' => true]);
