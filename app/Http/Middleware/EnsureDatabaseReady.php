@@ -15,7 +15,7 @@ class EnsureDatabaseReady
     public function handle(Request $request, Closure $next): Response
     {
         if (! app()->runningUnitTests()) {
-            DatabaseResilience::ensureConnected();
+            DatabaseResilience::ensureConnected(config('database.default'));
         }
 
         return $next($request);

@@ -8,18 +8,23 @@ use Throwable;
 class DatabaseResilience
 {
     /**
-     * Ensure the default (or given) database connection is ready, retrying briefly
+     * Ensure the default (or given) database connection is ready, retrying up to ~15 seconds
      * on transient cold-start / sleep wake-up errors (e.g. SQLSTATE 2002, 2006).
      */
-    public static function ensureConnected(?string $connection = null, int $maxAttempts = 4, int $baseDelayMs = 500): void
-    {
+    public static function ensureConnected(
+        ?string $connection = null,
+        int $maxAttempts = 12,
+        int $baseDelayMs = 500,
+        int $maxDelayMs = 1500,
+    ): void {
+        $targetConnection = $connection ?: config('database.default');
         $attempt = 0;
 
         while (true) {
             $attempt++;
 
             try {
-                DB::connection($connection)->getPdo();
+                DB::connection($targetConnection)->getPdo();
 
                 return;
             } catch (Throwable $e) {
@@ -27,8 +32,10 @@ class DatabaseResilience
                     throw $e;
                 }
 
-                DB::purge($connection);
-                usleep($baseDelayMs * $attempt * 1000);
+                DB::purge($targetConnection);
+
+                $delayMs = min($maxDelayMs, $baseDelayMs * $attempt);
+                usleep($delayMs * 1000);
             }
         }
     }
