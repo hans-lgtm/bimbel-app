@@ -19,6 +19,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => Auth::check() ? redirect()->route('dashboard') : redirect()->route('login'));
 
+if (app()->environment('local')) {
+    Route::view('/gumroad-preview', 'gumroad-preview')->name('gumroad.preview');
+}
+
 Route::get('/locale/{locale}', function (Request $request, string $locale) {
     abort_unless(in_array($locale, SetLocale::SUPPORTED_LOCALES, true), 404);
 
@@ -105,7 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/students', [StudentController::class, 'store'])->middleware('demo.limit')->name('students.store');
         Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
         Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
-        Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+        Route::put('/students/{student}', [StudentController::class, 'update'])->middleware('demo.limit')->name('students.update');
         Route::delete('/students/{student}', [StudentController::class, 'destroy'])->middleware('demo.limit')->name('students.destroy');
         Route::patch('/students/{student}/reset-password', [StudentController::class, 'resetPassword'])->middleware('demo.limit')->name('students.reset-password');
         Route::get('/students/{student}/id-card', [StudentController::class, 'idCard'])->name('students.id-card');

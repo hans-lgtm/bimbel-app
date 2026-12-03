@@ -709,6 +709,17 @@ class BimbelManagementTest extends TestCase
             'endpoint' => $endpoint,
         ])->assertOk()->assertJson(['status' => 'unsubscribed']);
 
+        // SSRF / non-HTTPS / private IP push endpoints are rejected
+        $this->actingAs($studentUser)->postJson(route('push-subscriptions.store'), [
+            'endpoint' => 'http://127.0.0.1:8080/internal-hook',
+            'keys' => ['p256dh' => 'key', 'auth' => 'auth'],
+        ])->assertStatus(422);
+
+        $this->actingAs($studentUser)->postJson(route('push-subscriptions.store'), [
+            'endpoint' => 'https://169.254.169.254/latest/meta-data',
+            'keys' => ['p256dh' => 'key', 'auth' => 'auth'],
+        ])->assertStatus(422);
+
         $this->assertDatabaseMissing('push_subscriptions', [
             'endpoint_hash' => hash('sha256', $endpoint),
         ]);

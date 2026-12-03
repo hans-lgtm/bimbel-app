@@ -43,7 +43,7 @@ class EnforceDemoLimits
 
     private function targetsSeededAccount(Request $request, ?string $routeName): bool
     {
-        if (in_array($routeName, ['students.reset-password', 'students.destroy'], true)) {
+        if (in_array($routeName, ['students.update', 'students.reset-password', 'students.destroy'], true)) {
             $student = $request->route('student');
 
             return $student instanceof Student && (bool) $student->is_seeded;
