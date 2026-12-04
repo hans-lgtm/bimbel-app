@@ -37,8 +37,8 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 font-mono font-semibold text-slate-900">{{ $program->formattedMonthlyFee() }}</td>
-                            <td class="px-5 py-3.5 text-slate-600">{{ __('app.months_unit', ['count' => $program->duration_months]) }}</td>
-                            <td class="px-5 py-3.5 text-slate-600">{{ __('app.classes_count_label', ['count' => $program->course_classes_count]) }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ trans_choice('app.months_unit', $program->duration_months, ['count' => $program->duration_months]) }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ trans_choice('app.classes_count_label', $program->course_classes_count, ['count' => $program->course_classes_count]) }}</td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium {{ $program->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                                     {{ $program->is_active ? __('app.active') : __('app.inactive') }}

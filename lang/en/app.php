@@ -24,7 +24,7 @@ return [
     'nav_certificates' => 'Certificates',
     'nav_tutors_group' => 'Instructors',
     'nav_tutors' => 'Tutors',
-    'nav_tutor_recap' => 'Tutor Honor Recap',
+    'nav_tutor_recap' => 'Tutor Pay Recap',
 
     // Dashboard
     'dashboard_header' => 'Operational Overview',
@@ -166,8 +166,8 @@ return [
     'guide_step3_desc' => 'Register students (or bulk-import via CSV), upload photos for Student ID Cards, and record teaching journals & duplicate-safe attendance.',
     'guide_step4_title' => 'Tuition Billing, Receipts & Certificates',
     'guide_step4_desc' => 'Generate monthly tuition bills in bulk, print paid receipts, and issue graduation certificates with your own custom background.',
-    'guide_step5_title' => 'Tutor Honor Recap & Student Portal',
-    'guide_step5_desc' => 'Track monthly teaching sessions and estimated tutor honor automatically, and give students portal access to check schedules & bills.',
+    'guide_step5_title' => 'Tutor Pay Recap & Student Portal',
+    'guide_step5_desc' => 'Track monthly teaching sessions and estimated tutor pay automatically, and give students portal access to check schedules & bills.',
 
     // Role-specific Onboarding Copy (Tutor & Student)
     'guide_tutor_title' => 'Quick Guide for Tutors',
@@ -207,11 +207,11 @@ return [
     'rescheduled_to_label' => 'Rescheduled To Date',
     'substitute_tutor_required' => 'A substitute tutor is required when the session status is Substituted.',
     'rescheduled_to_required' => 'A new target date is required when the session status is Rescheduled.',
-    'attendance_skipped_notice' => 'This session is marked Cancelled or Rescheduled. Student attendance is skipped so students are not marked absent and tutor honor is not inflated.',
+    'attendance_skipped_notice' => 'This session is marked Cancelled or Rescheduled. Student attendance is skipped so students are not marked absent and tutor pay is not inflated.',
     'regular_sessions' => 'Regular Sessions',
     'substitute_sessions' => 'Substitute Sessions',
     'total_billable_sessions' => 'Total Credited',
-    'unheld_sessions_note' => ':count session(s) cancelled / rescheduled in this period (excluded from honor).',
+    'unheld_sessions_note' => '{0} No sessions were cancelled or rescheduled this period.|{1} 1 session cancelled or rescheduled this period (excluded from pay).|[2,*] :count sessions cancelled or rescheduled this period (excluded from pay).',
 
     // Session Cancellation Notifications
     'cancel_notif_title' => 'Class Cancelled: :class (:date)',
@@ -221,7 +221,7 @@ return [
     'read_badge' => 'Read',
     'copy_cancel_notice' => 'Copy Cancellation Notice',
     'copied_label' => 'Copied!',
-    'notified_students_count' => ':count enrolled student(s) in this class received an in-app portal notice.',
+    'notified_students_count' => '{0} 0 enrolled students in this class received an in-app portal notice.|{1} 1 enrolled student in this class received an in-app portal notice.|[2,*] :count enrolled students in this class received an in-app portal notice.',
     'email_cancel_subject' => 'Class Cancelled: :class (:date)',
     'email_greeting' => 'Hello :name,',
     'email_cancel_intro' => 'Please be informed that the following class session has been cancelled:',
@@ -285,10 +285,10 @@ return [
     'general_room_short' => 'General',
     'general_program' => 'General',
     'choose_option' => '-- Select --',
-    'students_count_label' => ':count students',
-    'classes_count_label' => ':count classes',
-    'sessions_count_label' => ':count sessions',
-    'months_unit' => ':count months',
+    'students_count_label' => '{0} 0 students|{1} 1 student|[2,*] :count students',
+    'classes_count_label' => '{0} 0 classes|{1} 1 class|[2,*] :count classes',
+    'sessions_count_label' => '{0} 0 sessions|{1} 1 session|[2,*] :count sessions',
+    'months_unit' => '{1} 1 month|[2,*] :count months',
     'tutor_label' => 'Tutor',
     'new_badge' => 'new',
 
@@ -313,7 +313,7 @@ return [
     'program_name_label' => 'Program Name *',
     'program_name_placeholder' => 'e.g., High School Intensive Math',
     'program_desc_label' => 'Short Description',
-    'program_fee_label' => 'Monthly Tuition Fee ($) *',
+    'program_fee_label' => 'Monthly Tuition Fee *',
     'program_duration_label' => 'Duration (Months) *',
     'program_active_label' => 'Active Program',
     'save_program' => 'Save Program',
@@ -359,7 +359,7 @@ return [
     'class_profile_link' => 'Profile',
     'class_no_students' => 'No students enrolled in this class yet.',
     'class_journal_history' => 'Session Journal History',
-    'class_recorded_students' => ':count students recorded',
+    'class_recorded_students' => '{0} 0 students recorded|{1} 1 student recorded|[2,*] :count students recorded',
     'class_no_journals' => 'No teaching journals recorded yet.',
 
     // Attendances & Journal
@@ -468,7 +468,7 @@ return [
     'tuitions_select_program_opt' => '-- Select Program (Optional) --',
     'tuitions_billing_month' => 'Billing Month *',
     'tuitions_billing_year' => 'Billing Year *',
-    'tuitions_amount_label' => 'Amount ($) *',
+    'tuitions_amount_label' => 'Amount *',
     'tuitions_due_date_label' => 'Due Date *',
     'tuitions_status_label' => 'Payment Status *',
     'tuitions_method_if_paid' => 'Method (If Paid)',
@@ -503,11 +503,11 @@ return [
     'predicate_baik' => 'Good (Baik)',
     'predicate_cum_laude' => 'Cum Laude',
 
-    // Tutors & Honor Recap
+    // Tutors & Pay Recap
     'tutors_title' => 'Tutors',
     'tutors_header' => 'Tutors / Instructors Management',
-    'tutors_desc' => 'Manage instructor accounts, per-session honorarium rates, and class schedule access.',
-    'tutors_recap_btn' => 'Session & Honor Recap',
+    'tutors_desc' => 'Manage instructor accounts, per-session pay rates, and class schedule access.',
+    'tutors_recap_btn' => 'Session & Pay Recap',
     'tutors_add_btn' => '+ Add Tutor',
     'tutors_name_col' => 'Tutor Name',
     'tutors_specialty_col' => 'Specialty / Subject',
@@ -526,16 +526,16 @@ return [
     'tutors_phone_label' => 'Phone / WhatsApp',
     'tutors_specialty_label' => 'Specialty / Subject',
     'tutors_specialty_placeholder' => 'e.g., Mathematics & Physics',
-    'tutors_honor_label' => 'Honorarium Rate per Session ($) *',
+    'tutors_honor_label' => 'Pay Rate per Session *',
     'tutors_active_label' => 'Active Account',
     'tutors_save_btn' => 'Save Tutor',
     'tutors_update_btn' => 'Update Tutor',
-    'tutors_recap_title' => 'Tutor Honor Recap',
-    'tutors_recap_header' => 'Teaching Sessions & Tutor Honor Recap',
+    'tutors_recap_title' => 'Tutor Pay Recap',
+    'tutors_recap_header' => 'Teaching Sessions & Tutor Pay Recap',
     'tutors_show_recap_btn' => 'Show Recap',
     'tutors_manage_link' => 'Manage Tutors',
     'tutors_rate_col' => 'Rate / Session',
-    'tutors_est_honor_col' => 'Estimated Honor',
+    'tutors_est_honor_col' => 'Estimated Pay',
     'tutors_total_period' => 'Total Period :month :year',
 
     // Dashboard & Student Portal Additions

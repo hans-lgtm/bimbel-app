@@ -54,7 +54,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">{{ __('app.cancel_notice_heading') }}</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">{{ __('app.notified_students_count', ['count' => $session->notifications->count()]) }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ trans_choice('app.notified_students_count', $session->notifications->count(), ['count' => $session->notifications->count()]) }}</p>
                     </div>
                     <button type="button" id="copy-cancel-btn" onclick="copyCancelNotice()"
                         class="px-3.5 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold border-b-2 border-orange-500 shrink-0">

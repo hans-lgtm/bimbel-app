@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
             'role' => User::ROLE_TUTOR,
             'phone' => '081298765432',
             'specialty' => 'Matematika & Fisika',
-            'honor_per_session' => 125000,
+            'honor_per_session' => 20,
             'is_active' => true,
         ]);
 
@@ -60,7 +60,7 @@ class DatabaseSeeder extends Seeder
             'role' => User::ROLE_TUTOR,
             'phone' => '081345678901',
             'specialty' => 'Bahasa Inggris & TOEFL',
-            'honor_per_session' => 125000,
+            'honor_per_session' => 20,
             'is_active' => true,
         ]);
 
@@ -71,7 +71,7 @@ class DatabaseSeeder extends Seeder
             'role' => User::ROLE_TUTOR,
             'phone' => '081567890123',
             'specialty' => 'Pemrograman Web',
-            'honor_per_session' => 150000,
+            'honor_per_session' => 25,
             'is_active' => true,
         ]);
 
@@ -80,7 +80,7 @@ class DatabaseSeeder extends Seeder
             'code' => 'PRG-MTK',
             'name' => 'Intensif Matematika SMA & UTBK',
             'description' => 'Pendalaman materi matematika wajib & peminatan serta bedah soal SNBT/UTBK.',
-            'monthly_fee' => 450000,
+            'monthly_fee' => 120,
             'duration_months' => 6,
             'is_active' => true,
         ]);
@@ -89,7 +89,7 @@ class DatabaseSeeder extends Seeder
             'code' => 'PRG-ENG',
             'name' => 'English Mastery & TOEFL Prep',
             'description' => 'Program peningkatan speaking, grammar, dan persiapan skor TOEFL ITP > 550.',
-            'monthly_fee' => 400000,
+            'monthly_fee' => 110,
             'duration_months' => 4,
             'is_active' => true,
         ]);
@@ -98,7 +98,7 @@ class DatabaseSeeder extends Seeder
             'code' => 'PRG-WEB',
             'name' => 'Fullstack Web Development',
             'description' => 'Belajar HTML, Tailwind CSS, PHP, Laravel, dan MySQL hingga siap kerja.',
-            'monthly_fee' => 650000,
+            'monthly_fee' => 150,
             'duration_months' => 6,
             'is_active' => true,
         ]);
@@ -107,7 +107,7 @@ class DatabaseSeeder extends Seeder
             'code' => 'PRG-IPA',
             'name' => 'Bimbingan Terpadu IPA SMP',
             'description' => 'Pendampingan PR, ulangan harian, dan persiapan ujian sekolah untuk kelas 7-9.',
-            'monthly_fee' => 325000,
+            'monthly_fee' => 95,
             'duration_months' => 12,
             'is_active' => true,
         ]);

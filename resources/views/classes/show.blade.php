@@ -59,7 +59,7 @@
                             <p class="text-sm font-semibold text-slate-900">{{ $session->topic }}</p>
                             <span class="text-xs text-slate-500">{{ $session->session_date->format('d/m/Y') }}</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">{{ $session->tutor?->name ?? '-' }} • {{ __('app.class_recorded_students', ['count' => $session->attendances->count()]) }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ $session->tutor?->name ?? '-' }} • {{ trans_choice('app.class_recorded_students', $session->attendances->count(), ['count' => $session->attendances->count()]) }}</p>
                     </a>
                 @empty
                     <div class="px-5 py-8 text-center text-sm text-slate-500">{{ __('app.class_no_journals') }}</div>

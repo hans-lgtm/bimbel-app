@@ -795,8 +795,8 @@ class BimbelManagementTest extends TestCase
             '/students' => ['Students & Class Enrollment', '+ Register New Student'],
             '/tuitions' => ['Tuition Billing & Payments Management', 'Generate Bulk Tuition', '+ Create Invoice'],
             '/certificates' => ['Graduation Certificates Management', '+ Issue Certificate'],
-            '/tutors' => ['Tutors / Instructors Management', '+ Add Tutor'],
-            '/tutors/recap' => ['Teaching Sessions & Tutor Honor Recap', 'Estimated Honor'],
+            '/tutors' => ['Tutors / Instructors Management', '+ Add Tutor', '1 class'],
+            '/tutors/recap' => ['Teaching Sessions & Tutor Pay Recap', 'Estimated Pay', '1 session cancelled or rescheduled this period (excluded from pay).'],
         ];
 
         foreach ($adminPages as $uri => $expectedTexts) {
@@ -809,18 +809,19 @@ class BimbelManagementTest extends TestCase
 
         $this->actingAs($admin)->get('/programs/create')
             ->assertOk()
-            ->assertSee('Monthly Tuition Fee ($)')
+            ->assertSee('Monthly Tuition Fee')
+            ->assertDontSee('Monthly Tuition Fee (Rp)')
             ->assertSee('value="120"', false)
             ->assertSee('step="any"', false);
 
         $this->actingAs($admin)->get('/tutors/create')
             ->assertOk()
-            ->assertSee('Honorarium Rate per Session ($)')
+            ->assertSee('Pay Rate per Session')
             ->assertSee('value="35"', false);
 
         $this->actingAs($admin)->get('/tuitions/create')
             ->assertOk()
-            ->assertSee('Amount ($)')
+            ->assertSee('Amount')
             ->assertSee('value="120"', false);
 
         $this->actingAs($studentUser)->get(route('locale.switch', 'en'))->assertRedirect();

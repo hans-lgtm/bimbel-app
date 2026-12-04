@@ -77,7 +77,7 @@
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono font-medium bg-slate-900 text-white">
                                 {{ $class->scheduleTimeRange() }}
                             </span>
-                            <p class="text-[11px] text-slate-500 mt-1">{{ $class->room ?: __('app.general_room') }} • {{ __('app.students_count_label', ['count' => $class->students_count]) }}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">{{ $class->room ?: __('app.general_room') }} • {{ trans_choice('app.students_count_label', $class->students_count, ['count' => $class->students_count]) }}</p>
                         </div>
                     </div>
                 @empty
@@ -133,7 +133,7 @@
                                 <p class="font-semibold text-sm text-slate-900 truncate">{{ $session->topic }}</p>
                                 <span class="text-xs font-mono text-slate-500 shrink-0">{{ $session->session_date->format('d/m/Y') }}</span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">{{ $session->courseClass->name }} • {{ __('app.class_recorded_students', ['count' => $session->attendances_count]) }}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ $session->courseClass->name }} • {{ trans_choice('app.class_recorded_students', $session->attendances_count, ['count' => $session->attendances_count]) }}</p>
                         </a>
                     @empty
                         <div class="px-5 py-8 text-center text-sm text-slate-500">

@@ -23,7 +23,7 @@
 
     @if($unheldSessionsCount > 0)
         <div class="rounded-lg bg-stone-100 border border-slate-300 px-4 py-3 text-xs text-slate-700">
-            {{ __('app.unheld_sessions_note', ['count' => $unheldSessionsCount]) }}
+            {{ trans_choice('app.unheld_sessions_note', $unheldSessionsCount, ['count' => $unheldSessionsCount]) }}
         </div>
     @endif
 
@@ -52,14 +52,14 @@
                         <tr class="hover:bg-stone-50">
                             <td class="px-5 py-3.5">
                                 <p class="font-semibold text-slate-900">{{ $tutor->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $tutor->specialty ?: '-' }} • {{ __('app.classes_count_label', ['count' => $tutor->course_classes_count]) }}</p>
+                                <p class="text-xs text-slate-500">{{ $tutor->specialty ?: '-' }} • {{ trans_choice('app.classes_count_label', $tutor->course_classes_count, ['count' => $tutor->course_classes_count]) }}</p>
                             </td>
                             <td class="px-5 py-3.5 font-mono text-slate-700 tabular-nums">{{ \App\Support\Currency::format($tutor->honor_per_session) }}</td>
                             <td class="px-5 py-3.5 font-mono text-slate-700 tabular-nums">{{ $tutor->regular_sessions_count }}</td>
                             <td class="px-5 py-3.5 font-mono text-orange-700 tabular-nums">{{ $tutor->substitute_sessions_count }}</td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-flex px-2.5 py-0.5 rounded bg-slate-100 text-slate-900 font-mono text-xs font-semibold tabular-nums">
-                                    {{ __('app.sessions_count_label', ['count' => $sessionsCount]) }}
+                                    {{ trans_choice('app.sessions_count_label', $sessionsCount, ['count' => $sessionsCount]) }}
                                 </span>
                             </td>
                             <td class="px-5 py-3.5 font-mono font-bold text-orange-700 tabular-nums">
@@ -76,7 +76,7 @@
                     <tfoot class="bg-stone-50 border-t border-slate-200 font-bold text-slate-900">
                         <tr>
                             <td colspan="4" class="px-5 py-3.5 text-right text-xs uppercase tracking-wider">{{ __('app.tutors_total_period', ['month' => $months[$month] ?? $month, 'year' => $year]) }}</td>
-                            <td class="px-5 py-3.5 font-mono tabular-nums">{{ __('app.sessions_count_label', ['count' => $grandTotalSessions]) }}</td>
+                            <td class="px-5 py-3.5 font-mono tabular-nums">{{ trans_choice('app.sessions_count_label', $grandTotalSessions, ['count' => $grandTotalSessions]) }}</td>
                             <td class="px-5 py-3.5 font-mono text-orange-700 tabular-nums">{{ \App\Support\Currency::format($grandTotalHonor) }}</td>
                         </tr>
                     </tfoot>
