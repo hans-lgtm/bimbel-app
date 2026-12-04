@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Currency;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -103,7 +104,7 @@ class Tuition extends Model
 
     public function formattedAmount(): string
     {
-        return 'Rp ' . number_format($this->amount, 0, ',', '.');
+        return Currency::format($this->amount);
     }
 
     public function paymentMethodLabel(): string

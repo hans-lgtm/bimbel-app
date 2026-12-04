@@ -21,7 +21,7 @@
 
         <div class="bg-white rounded-lg border border-slate-200/90 border-t-2 border-t-slate-900 p-5">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.monthly_tuition_revenue') }}</p>
-            <p class="text-2xl font-bold text-slate-900 mt-2 font-mono tabular-nums tracking-tight">Rp {{ number_format($currentMonthRevenue, 0, ',', '.') }}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-2 font-mono tabular-nums tracking-tight">{{ \App\Support\Currency::format($currentMonthRevenue) }}</p>
             <p class="text-xs text-slate-500 mt-1.5">{{ now()->translatedFormat('F Y') }}</p>
         </div>
 
@@ -49,8 +49,8 @@
                 <div class="h-full bg-orange-600 rounded-full" style="width: {{ $collectionRate }}%"></div>
             </div>
             <div class="mt-3 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
-                <span>{{ __('app.paid_label') }}: <strong class="font-mono text-slate-900">Rp {{ number_format($currentMonthRevenue, 0, ',', '.') }}</strong></span>
-                <span>{{ __('app.unpaid_this_month_label') }}: <strong class="font-mono text-orange-700">Rp {{ number_format($currentMonthUnpaidAmount, 0, ',', '.') }}</strong></span>
+                <span>{{ __('app.paid_label') }}: <strong class="font-mono text-slate-900">{{ \App\Support\Currency::format($currentMonthRevenue) }}</strong></span>
+                <span>{{ __('app.unpaid_this_month_label') }}: <strong class="font-mono text-orange-700">{{ \App\Support\Currency::format($currentMonthUnpaidAmount) }}</strong></span>
             </div>
         </div>
     @endif

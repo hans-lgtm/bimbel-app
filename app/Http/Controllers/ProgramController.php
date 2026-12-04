@@ -64,7 +64,7 @@ class ProgramController extends Controller
 
     private function validateProgram(Request $request, ?int $ignoreId = null): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'code' => [
                 'required',
                 'string',
@@ -73,15 +73,19 @@ class ProgramController extends Controller
             ],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'monthly_fee' => ['required', 'integer', 'min:0'],
+            'monthly_fee' => ['required', 'numeric', 'min:0'],
             'duration_months' => ['required', 'integer', 'min:1', 'max:60'],
         ], [
             'code.required' => 'Kode program wajib diisi.',
             'code.unique' => 'Kode program sudah digunakan.',
             'name.required' => 'Nama program wajib diisi.',
             'monthly_fee.required' => 'Biaya SPP bulanan wajib diisi.',
-            'monthly_fee.integer' => 'Biaya SPP harus berupa angka.',
+            'monthly_fee.numeric' => 'Biaya SPP harus berupa angka.',
             'duration_months.required' => 'Durasi program wajib diisi.',
         ]);
+
+        $validated['monthly_fee'] = (int) round((float) $validated['monthly_fee']);
+
+        return $validated;
     }
 }

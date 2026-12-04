@@ -6,6 +6,7 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\Tuition;
 use App\Support\CsvHelper;
+use App\Support\Currency;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +73,7 @@ class TuitionController extends Controller
             'program_id' => ['nullable', 'exists:programs,id'],
             'billing_month' => ['required', 'integer', 'min:1', 'max:12'],
             'billing_year' => ['required', 'integer', 'min:2020', 'max:2100'],
-            'amount' => ['required', 'integer', 'min:0'],
+            'amount' => ['required', 'numeric', 'min:0'],
             'due_date' => ['required', 'date'],
             'status' => ['required', Rule::in([Tuition::STATUS_PAID, Tuition::STATUS_UNPAID])],
             'payment_method' => ['nullable', Rule::in(array_keys(Tuition::PAYMENT_METHODS))],
@@ -94,7 +95,7 @@ class TuitionController extends Controller
             'program_id' => $validated['program_id'] ?? null,
             'billing_month' => $validated['billing_month'],
             'billing_year' => $validated['billing_year'],
-            'amount' => $validated['amount'],
+            'amount' => (int) round((float) $validated['amount']),
             'due_date' => $validated['due_date'],
             'status' => $validated['status'],
             'paid_at' => $isPaid ? ($validated['paid_at'] ?? now()->toDateString()) : null,
@@ -223,7 +224,7 @@ class TuitionController extends Controller
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
                 'No Invoice', 'NIS', 'Nama Siswa', 'Program', 'Periode',
-                'Nominal (Rp)', 'Jatuh Tempo', 'Status', 'Tanggal Bayar', 'Metode Pembayaran',
+                'Nominal (' . Currency::symbol() . ')', 'Jatuh Tempo', 'Status', 'Tanggal Bayar', 'Metode Pembayaran',
             ]);
 
             foreach ($tuitions as $t) {

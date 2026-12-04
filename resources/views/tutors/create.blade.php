@@ -40,7 +40,7 @@
 
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">{{ __('app.tutors_honor_label') }}</label>
-            <input type="number" name="honor_per_session" value="{{ old('honor_per_session', 100000) }}" min="0" step="5000" required
+            <input type="number" name="honor_per_session" value="{{ old('honor_per_session', \App\Support\Currency::defaultHonorPerSession()) }}" min="0" step="{{ \App\Support\Currency::inputStep(null, '5000') }}" required
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-slate-900 outline-none">
         </div>
 

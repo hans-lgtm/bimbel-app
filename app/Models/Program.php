@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Currency;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,6 +46,6 @@ class Program extends Model
 
     public function formattedMonthlyFee(): string
     {
-        return 'Rp ' . number_format($this->monthly_fee, 0, ',', '.');
+        return Currency::format($this->monthly_fee);
     }
 }

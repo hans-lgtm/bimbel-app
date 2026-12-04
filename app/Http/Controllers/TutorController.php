@@ -77,7 +77,7 @@ class TutorController extends Controller
             'password' => ['required', 'string', 'min:6'],
             'phone' => ['nullable', 'string', 'max:30'],
             'specialty' => ['nullable', 'string', 'max:255'],
-            'honor_per_session' => ['required', 'integer', 'min:0'],
+            'honor_per_session' => ['required', 'numeric', 'min:0'],
         ], [
             'name.required' => 'Nama tutor wajib diisi.',
             'email.required' => 'Email tutor wajib diisi.',
@@ -94,7 +94,7 @@ class TutorController extends Controller
             'role' => User::ROLE_TUTOR,
             'phone' => $validated['phone'] ?? null,
             'specialty' => $validated['specialty'] ?? null,
-            'honor_per_session' => $validated['honor_per_session'],
+            'honor_per_session' => (int) round((float) $validated['honor_per_session']),
             'is_active' => $request->boolean('is_active', true),
         ]);
 
@@ -120,7 +120,7 @@ class TutorController extends Controller
             'password' => ['nullable', 'string', 'min:6'],
             'phone' => ['nullable', 'string', 'max:30'],
             'specialty' => ['nullable', 'string', 'max:255'],
-            'honor_per_session' => ['required', 'integer', 'min:0'],
+            'honor_per_session' => ['required', 'numeric', 'min:0'],
         ]);
 
         $data = [
@@ -128,7 +128,7 @@ class TutorController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'specialty' => $validated['specialty'] ?? null,
-            'honor_per_session' => $validated['honor_per_session'],
+            'honor_per_session' => (int) round((float) $validated['honor_per_session']),
             'is_active' => $request->boolean('is_active'),
         ];
 

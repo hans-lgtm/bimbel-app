@@ -54,7 +54,7 @@
                                 <p class="font-semibold text-slate-900">{{ $tutor->name }}</p>
                                 <p class="text-xs text-slate-500">{{ $tutor->specialty ?: '-' }} • {{ __('app.classes_count_label', ['count' => $tutor->course_classes_count]) }}</p>
                             </td>
-                            <td class="px-5 py-3.5 font-mono text-slate-700 tabular-nums">Rp {{ number_format($tutor->honor_per_session, 0, ',', '.') }}</td>
+                            <td class="px-5 py-3.5 font-mono text-slate-700 tabular-nums">{{ \App\Support\Currency::format($tutor->honor_per_session) }}</td>
                             <td class="px-5 py-3.5 font-mono text-slate-700 tabular-nums">{{ $tutor->regular_sessions_count }}</td>
                             <td class="px-5 py-3.5 font-mono text-orange-700 tabular-nums">{{ $tutor->substitute_sessions_count }}</td>
                             <td class="px-5 py-3.5">
@@ -63,7 +63,7 @@
                                 </span>
                             </td>
                             <td class="px-5 py-3.5 font-mono font-bold text-orange-700 tabular-nums">
-                                Rp {{ number_format($totalHonor, 0, ',', '.') }}
+                                {{ \App\Support\Currency::format($totalHonor) }}
                             </td>
                         </tr>
                     @empty
@@ -77,7 +77,7 @@
                         <tr>
                             <td colspan="4" class="px-5 py-3.5 text-right text-xs uppercase tracking-wider">{{ __('app.tutors_total_period', ['month' => $months[$month] ?? $month, 'year' => $year]) }}</td>
                             <td class="px-5 py-3.5 font-mono tabular-nums">{{ __('app.sessions_count_label', ['count' => $grandTotalSessions]) }}</td>
-                            <td class="px-5 py-3.5 font-mono text-orange-700 tabular-nums">Rp {{ number_format($grandTotalHonor, 0, ',', '.') }}</td>
+                            <td class="px-5 py-3.5 font-mono text-orange-700 tabular-nums">{{ \App\Support\Currency::format($grandTotalHonor) }}</td>
                         </tr>
                     </tfoot>
                 @endif

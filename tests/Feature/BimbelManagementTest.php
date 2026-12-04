@@ -807,6 +807,22 @@ class BimbelManagementTest extends TestCase
             $response->assertDontSee('app.');
         }
 
+        $this->actingAs($admin)->get('/programs/create')
+            ->assertOk()
+            ->assertSee('Monthly Tuition Fee ($)')
+            ->assertSee('value="120"', false)
+            ->assertSee('step="any"', false);
+
+        $this->actingAs($admin)->get('/tutors/create')
+            ->assertOk()
+            ->assertSee('Honorarium Rate per Session ($)')
+            ->assertSee('value="35"', false);
+
+        $this->actingAs($admin)->get('/tuitions/create')
+            ->assertOk()
+            ->assertSee('Amount ($)')
+            ->assertSee('value="120"', false);
+
         $this->actingAs($studentUser)->get(route('locale.switch', 'en'))->assertRedirect();
         $this->actingAs($studentUser)->get('/dashboard')
             ->assertOk()
