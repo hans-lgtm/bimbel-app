@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -183,7 +183,7 @@
 
                 @if($errors->any())
                     <div class="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-900">
-                        <p class="font-semibold mb-1">Terdapat kesalahan pada input:</p>
+                        <p class="font-semibold mb-1">{{ __('app.input_errors_heading') }}</p>
                         <ul class="list-disc list-inside space-y-0.5">
                             @foreach($errors->all() as $error)
                                 <li>{{ $error }}</li>

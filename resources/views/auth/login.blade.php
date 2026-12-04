@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -113,7 +113,7 @@
                         </button>
                         <button type="button" onclick="fillDemo('siswa@bimbel.test', 'password')"
                             class="px-2.5 py-2 rounded-md border border-slate-200 bg-stone-50 hover:bg-slate-900 hover:text-white text-slate-800 font-semibold text-[11px] transition">
-                            Siswa
+                            {{ __('app.role_student') }}
                         </button>
                     </div>
                 </div>

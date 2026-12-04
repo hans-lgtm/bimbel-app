@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kwitansi SPP - {{ $tuition->invoice_number }}</title>
+    <title>{{ __('app.receipt_page_title') }} - {{ $tuition->invoice_number }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media print {
@@ -26,7 +26,7 @@
             <div>
                 <h1 class="text-xl font-bold text-slate-900">{{ $institution->institution_name }}</h1>
                 <p class="text-xs text-slate-600 mt-1">{{ $institution->address }}</p>
-                <p class="text-xs text-slate-600">Telp: {{ $institution->phone }} • Email: {{ $institution->email }}</p>
+                <p class="text-xs text-slate-600">{{ __('app.receipt_phone_prefix') }}: {{ $institution->phone }} • {{ __('app.receipt_email_prefix') }}: {{ $institution->email }}</p>
             </div>
             <div class="text-right">
                 <span class="inline-block px-3 py-1 rounded bg-slate-900 text-white text-xs font-bold tracking-wider uppercase">{{ __('app.receipt_title') }}</span>
@@ -80,7 +80,7 @@
             <div class="text-center text-xs text-slate-700">
                 <p>{{ $institution->city ?: config('bimbel.city') }}, {{ ($tuition->paid_at ?? now())->format('d F Y') }}</p>
                 <p class="mt-12 font-semibold border-t border-slate-400 pt-1 px-6">
-                    {{ $tuition->recorder?->name ?? 'Bagian Administrasi' }}
+                    {{ $tuition->recorder?->name ?? __('app.receipt_admin_fallback') }}
                 </p>
             </div>
         </div>

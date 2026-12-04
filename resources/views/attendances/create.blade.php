@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Input Absensi & Jurnal')
-@section('header', 'Input Absensi & Jurnal Mengajar')
+@section('title', __('app.attendances_create_title'))
+@section('header', __('app.attendances_create_header'))
 
 @section('content')
 <div class="space-y-6">
@@ -9,9 +9,9 @@
     <div class="bg-white rounded-lg border border-slate-200 p-5">
         <form method="GET" action="{{ route('attendances.create') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Kelas</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">{{ __('app.attendances_choose_class_label') }}</label>
                 <select name="course_class_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 outline-none">
-                    <option value="">-- Pilih Kelas --</option>
+                    <option value="">{{ __('app.attendances_select_class') }}</option>
                     @foreach($classes as $class)
                         <option value="{{ $class->id }}" {{ ($selectedClass && $selectedClass->id === $class->id) ? 'selected' : '' }}>
                             {{ $class->name }} ({{ $class->program->name }})
@@ -20,13 +20,13 @@
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Pertemuan</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">{{ __('app.attendances_session_date') }}</label>
                 <input type="date" name="session_date" value="{{ $sessionDate }}" required
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 outline-none">
             </div>
             <div>
                 <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium">
-                    Muat Daftar Siswa
+                    {{ __('app.attendances_load_students') }}
                 </button>
             </div>
         </form>
@@ -43,12 +43,12 @@
 
             @if($existingSession)
                 <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
-                    Sesi untuk kelas <strong>{{ $selectedClass->name }}</strong> pada tanggal <strong>{{ \Carbon\Carbon::parse($sessionDate)->format('d/m/Y') }}</strong> sudah ada. Menyimpan formulir ini akan memperbarui data yang sudah ada (mencegah duplikasi).
+                    {{ __('app.attendances_duplicate_warning', ['class' => $selectedClass->name, 'date' => \Carbon\Carbon::parse($sessionDate)->format('d/m/Y')]) }}
                 </div>
             @endif
 
             <div class="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
-                <h3 class="font-semibold text-slate-900">Jurnal Mengajar — {{ $selectedClass->name }}</h3>
+                <h3 class="font-semibold text-slate-900">{{ __('app.attendances_journal_heading', ['class' => $selectedClass->name]) }}</h3>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -83,14 +83,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Topik / Materi Pembelajaran (atau Alasan Batal/Reschedule) *</label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">{{ __('app.attendances_topic_label') }}</label>
                     <input type="text" name="topic" value="{{ old('topic', $existingSession?->topic) }}" required
-                        placeholder="Contoh: Persamaan Kuadrat / Tutor berhalangan hadir"
+                        placeholder="{{ __('app.attendances_topic_placeholder') }}"
                         class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 outline-none">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Catatan Jurnal / Keterangan Tambahan</label>
-                    <textarea name="journal_notes" rows="2" placeholder="Catatan perkembangan siswa, tugas rumah, atau info penggantian jadwal..."
+                    <label class="block text-sm font-medium text-slate-700 mb-1">{{ __('app.attendances_notes_label') }}</label>
+                    <textarea name="journal_notes" rows="2" placeholder="{{ __('app.attendances_notes_placeholder') }}"
                         class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 outline-none">{{ old('journal_notes', $existingSession?->journal_notes) }}</textarea>
                 </div>
             </div>
@@ -101,16 +101,16 @@
 
             <div id="attendance-table-card" class="{{ in_array($currentSessionStatus, ['cancelled', 'rescheduled'], true) ? 'hidden' : '' }} bg-white rounded-lg border border-slate-200 overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="font-semibold text-slate-900">Daftar Kehadiran Siswa ({{ $students->count() }})</h3>
+                    <h3 class="font-semibold text-slate-900">{{ __('app.attendances_student_list', ['count' => $students->count()]) }}</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left">
                         <thead class="bg-stone-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                             <tr>
-                                <th class="px-5 py-3">NIS</th>
-                                <th class="px-5 py-3">Nama Siswa</th>
-                                <th class="px-5 py-3">Status Kehadiran</th>
-                                <th class="px-5 py-3">Catatan</th>
+                                <th class="px-5 py-3">{{ __('app.student_number') }}</th>
+                                <th class="px-5 py-3">{{ __('app.full_name') }}</th>
+                                <th class="px-5 py-3">{{ __('app.attendances_status_col') }}</th>
+                                <th class="px-5 py-3">{{ __('app.attendances_notes_col') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -137,13 +137,13 @@
                                     </td>
                                     <td class="px-5 py-3">
                                         <input type="text" name="attendances[{{ $student->id }}][notes]" value="{{ $currentNotes }}"
-                                            placeholder="Opsional..."
+                                            placeholder="{{ __('app.optional_placeholder') }}"
                                             class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-slate-900 outline-none">
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-5 py-8 text-center text-slate-500">Belum ada siswa aktif yang terdaftar di kelas ini.</td>
+                                    <td colspan="4" class="px-5 py-8 text-center text-slate-500">{{ __('app.attendances_no_students') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -153,9 +153,9 @@
 
             <div class="flex items-center gap-3">
                 <button type="submit" class="px-5 py-2.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white border-b-2 border-orange-500 text-sm font-semibold transition">
-                    Simpan Absensi &amp; Jurnal
+                    {{ __('app.attendances_save_btn') }}
                 </button>
-                <a href="{{ route('attendances.index') }}" class="px-4 py-2.5 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-stone-50 text-sm font-medium">Batal</a>
+                <a href="{{ route('attendances.index') }}" class="px-4 py-2.5 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-stone-50 text-sm font-medium">{{ __('app.cancel') }}</a>
             </div>
         </form>
 

@@ -778,4 +778,41 @@ class BimbelManagementTest extends TestCase
 
         $this->assertContains($studentUser->id, $notifiedUserIds);
     }
+
+    public function test_english_locale_translates_all_feature_pages_without_raw_keys(): void
+    {
+        $this->seed();
+
+        $admin = User::where('email', 'admin@bimbel.test')->firstOrFail();
+        $studentUser = User::where('email', 'siswa@bimbel.test')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('locale.switch', 'en'))->assertRedirect();
+
+        $adminPages = [
+            '/programs' => ['Course Programs Management', '+ Add Program', 'Active'],
+            '/classes' => ['Classes & Schedule Management', '+ Add Class', 'Saturday, Sunday'],
+            '/attendances' => ['Student Attendance & Teaching Journal', 'Open Attendance Form'],
+            '/students' => ['Students & Class Enrollment', '+ Register New Student'],
+            '/tuitions' => ['Tuition Billing & Payments Management', 'Generate Bulk Tuition', '+ Create Invoice'],
+            '/certificates' => ['Graduation Certificates Management', '+ Issue Certificate'],
+            '/tutors' => ['Tutors / Instructors Management', '+ Add Tutor'],
+            '/tutors/recap' => ['Teaching Sessions & Tutor Honor Recap', 'Estimated Honor'],
+        ];
+
+        foreach ($adminPages as $uri => $expectedTexts) {
+            $response = $this->actingAs($admin)->get($uri)->assertOk();
+            foreach ($expectedTexts as $text) {
+                $response->assertSee($text);
+            }
+            $response->assertDontSee('app.');
+        }
+
+        $this->actingAs($studentUser)->get(route('locale.switch', 'en'))->assertRedirect();
+        $this->actingAs($studentUser)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Student Portal')
+            ->assertSee('My Class Schedule')
+            ->assertSee('Tuition Billing Status')
+            ->assertDontSee('app.');
+    }
 }

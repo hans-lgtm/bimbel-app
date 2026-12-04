@@ -15,7 +15,7 @@
 
         <div class="bg-white rounded-lg border border-slate-200/90 p-5">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.active_classes_programs') }}</p>
-            <p class="text-2xl font-bold text-slate-900 mt-2 font-mono tabular-nums tracking-tight">{{ $activeClassesCount }} <span class="text-sm font-sans font-normal text-slate-500">/ {{ $activeProgramsCount }} Prog.</span></p>
+            <p class="text-2xl font-bold text-slate-900 mt-2 font-mono tabular-nums tracking-tight">{{ $activeClassesCount }} <span class="text-sm font-sans font-normal text-slate-500">/ {{ $activeProgramsCount }} {{ __('app.dashboard_programs_short') }}</span></p>
             <p class="text-xs text-slate-500 mt-1.5">{{ __('app.running_batches_hint') }}</p>
         </div>
 
@@ -60,7 +60,7 @@
         <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-stone-50/60">
                 <div>
-                    <h2 class="font-bold text-sm text-slate-900">{{ __('app.today_schedule') }} ({{ $todayName }})</h2>
+                    <h2 class="font-bold text-sm text-slate-900">{{ __('app.today_schedule') }} ({{ \App\Models\CourseClass::localizeDays($todayName) }})</h2>
                 </div>
                 <a href="{{ route('attendances.create') }}" class="text-xs font-semibold text-orange-600 hover:text-orange-700">{{ __('app.input_attendance') }}</a>
             </div>
@@ -70,19 +70,19 @@
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-slate-900 truncate">{{ $class->name }}</p>
                             <p class="text-xs text-slate-500 truncate">
-                                {{ $class->program->name }} • Tutor: {{ $class->tutor?->name ?? 'Belum ditentukan' }}
+                                {{ $class->program->name }} • {{ __('app.tutor_label') }}: {{ $class->tutor?->name ?? __('app.not_assigned') }}
                             </p>
                         </div>
                         <div class="text-right shrink-0">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono font-medium bg-slate-900 text-white">
                                 {{ $class->scheduleTimeRange() }}
                             </span>
-                            <p class="text-[11px] text-slate-500 mt-1">{{ $class->room ?: 'Ruang Umum' }} • {{ $class->students_count }} siswa</p>
+                            <p class="text-[11px] text-slate-500 mt-1">{{ $class->room ?: __('app.general_room') }} • {{ __('app.students_count_label', ['count' => $class->students_count]) }}</p>
                         </div>
                     </div>
                 @empty
                     <div class="px-5 py-8 text-center text-sm text-slate-500">
-                        Tidak ada jadwal kelas untuk hari {{ $todayName }}.
+                        {{ __('app.dashboard_no_classes_day', ['day' => \App\Models\CourseClass::localizeDays($todayName)]) }}
                     </div>
                 @endforelse
             </div>
@@ -107,13 +107,13 @@
                             <div class="text-right shrink-0">
                                 <p class="text-sm font-bold font-mono text-slate-900">{{ $invoice->formattedAmount() }}</p>
                                 <p class="text-[11px] {{ $invoice->isOverdue() ? 'text-red-600 font-semibold' : 'text-orange-600' }}">
-                                    Jatuh tempo: {{ $invoice->due_date->format('d/m/Y') }}
+                                    {{ __('app.dashboard_due_prefix', ['date' => $invoice->due_date->format('d/m/Y')]) }}
                                 </p>
                             </div>
                         </div>
                     @empty
                         <div class="px-5 py-8 text-center text-sm text-slate-500">
-                            Semua tagihan SPP sudah lunas.
+                            {{ __('app.dashboard_all_paid') }}
                         </div>
                     @endforelse
                 </div>
@@ -133,11 +133,11 @@
                                 <p class="font-semibold text-sm text-slate-900 truncate">{{ $session->topic }}</p>
                                 <span class="text-xs font-mono text-slate-500 shrink-0">{{ $session->session_date->format('d/m/Y') }}</span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">{{ $session->courseClass->name }} • {{ $session->attendances_count }} siswa tercatat</p>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ $session->courseClass->name }} • {{ __('app.class_recorded_students', ['count' => $session->attendances_count]) }}</p>
                         </a>
                     @empty
                         <div class="px-5 py-8 text-center text-sm text-slate-500">
-                            Belum ada jurnal mengajar yang dicatat.
+                            {{ __('app.dashboard_no_journals') }}
                         </div>
                     @endforelse
                 </div>

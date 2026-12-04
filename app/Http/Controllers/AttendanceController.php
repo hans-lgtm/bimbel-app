@@ -94,7 +94,7 @@ class AttendanceController extends Controller
             'existingSession' => $existingSession,
             'students' => $students,
             'existingAttendances' => $existingAttendances,
-            'statusLabels' => Attendance::STATUS_LABELS,
+            'statusLabels' => Attendance::statusLabels(),
             'sessionStatuses' => TeachingSession::STATUSES,
         ]);
     }

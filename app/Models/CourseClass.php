@@ -58,4 +58,32 @@ class CourseClass extends Model
     {
         return substr((string) $this->start_time, 0, 5) . ' - ' . substr((string) $this->end_time, 0, 5);
     }
+
+    public function localizedScheduleDays(): string
+    {
+        return static::localizeDays($this->schedule_days);
+    }
+
+    public static function localizeDays(?string $days): string
+    {
+        if (! $days) {
+            return '';
+        }
+
+        if (app()->getLocale() === 'id') {
+            return $days;
+        }
+
+        $map = [
+            'Senin' => __('app.day_senin'),
+            'Selasa' => __('app.day_selasa'),
+            'Rabu' => __('app.day_rabu'),
+            'Kamis' => __('app.day_kamis'),
+            'Jumat' => __('app.day_jumat'),
+            'Sabtu' => __('app.day_sabtu'),
+            'Minggu' => __('app.day_minggu'),
+        ];
+
+        return str_ireplace(array_keys($map), array_values($map), $days);
+    }
 }

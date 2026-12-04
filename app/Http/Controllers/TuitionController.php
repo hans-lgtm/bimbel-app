@@ -47,8 +47,8 @@ class TuitionController extends Controller
             'month' => $month,
             'year' => $year,
             'search' => $search,
-            'months' => Tuition::MONTHS_ID,
-            'paymentMethods' => Tuition::PAYMENT_METHODS,
+            'months' => Tuition::months(),
+            'paymentMethods' => Tuition::paymentMethods(),
         ]);
     }
 
@@ -60,8 +60,8 @@ class TuitionController extends Controller
         return view('tuitions.create', [
             'students' => $students,
             'programs' => $programs,
-            'months' => Tuition::MONTHS_ID,
-            'paymentMethods' => Tuition::PAYMENT_METHODS,
+            'months' => Tuition::months(),
+            'paymentMethods' => Tuition::paymentMethods(),
         ]);
     }
 

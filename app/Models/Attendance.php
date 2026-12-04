@@ -39,8 +39,18 @@ class Attendance extends Model
         return $this->belongsTo(Student::class);
     }
 
+    public static function statusLabels(): array
+    {
+        return [
+            self::STATUS_PRESENT => __('app.attendance_status_present'),
+            self::STATUS_EXCUSED => __('app.attendance_status_excused'),
+            self::STATUS_SICK => __('app.attendance_status_sick'),
+            self::STATUS_ABSENT => __('app.attendance_status_absent'),
+        ];
+    }
+
     public function statusLabel(): string
     {
-        return self::STATUS_LABELS[$this->status] ?? ucfirst($this->status);
+        return static::statusLabels()[$this->status] ?? ucfirst($this->status);
     }
 }

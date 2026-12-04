@@ -62,9 +62,9 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return match ($this->role) {
-            self::ROLE_ADMIN => 'Administrator',
-            self::ROLE_TUTOR => 'Tutor / Pengajar',
-            self::ROLE_STUDENT => 'Siswa',
+            self::ROLE_ADMIN => __('app.role_admin'),
+            self::ROLE_TUTOR => __('app.role_tutor'),
+            self::ROLE_STUDENT => __('app.role_student'),
             default => ucfirst($this->role),
         };
     }

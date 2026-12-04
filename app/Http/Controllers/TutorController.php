@@ -59,7 +59,7 @@ class TutorController extends Controller
             'tutors' => $tutors,
             'month' => $month,
             'year' => $year,
-            'months' => Tuition::MONTHS_ID,
+            'months' => Tuition::months(),
             'unheldSessionsCount' => $unheldSessionsCount,
         ]);
     }

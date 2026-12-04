@@ -75,9 +75,28 @@ class Tuition extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    public static function months(): array
+    {
+        $localized = [];
+        foreach (array_keys(self::MONTHS_ID) as $num) {
+            $localized[$num] = __('app.month_' . $num);
+        }
+
+        return $localized;
+    }
+
+    public static function paymentMethods(): array
+    {
+        return [
+            'cash' => __('app.payment_method_cash'),
+            'transfer' => __('app.payment_method_transfer'),
+            'qris' => __('app.payment_method_qris'),
+        ];
+    }
+
     public function periodLabel(): string
     {
-        $month = self::MONTHS_ID[$this->billing_month] ?? (string) $this->billing_month;
+        $month = static::months()[$this->billing_month] ?? (string) $this->billing_month;
 
         return "{$month} {$this->billing_year}";
     }
@@ -89,7 +108,7 @@ class Tuition extends Model
 
     public function paymentMethodLabel(): string
     {
-        return self::PAYMENT_METHODS[$this->payment_method] ?? '-';
+        return static::paymentMethods()[$this->payment_method] ?? '-';
     }
 
     public function isOverdue(): bool

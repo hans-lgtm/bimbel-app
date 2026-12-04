@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Sesi Mengajar')
-@section('header', 'Detail Jurnal & Absensi')
+@section('title', __('app.attendances_show_title'))
+@section('header', __('app.attendances_show_header'))
 
 @section('content')
 <div class="space-y-6">
@@ -13,11 +13,11 @@
             </div>
             <h2 class="text-xl font-bold text-slate-900 mt-1">{{ $session->topic }}</h2>
             <p class="text-sm text-slate-600 mt-1">
-                Tanggal: {{ $session->session_date->format('d F Y') }}
+                {{ __('app.attendances_date_label', ['date' => $session->session_date->format('d F Y')]) }}
                 @if($session->status === 'substituted' && $session->substituteTutor)
-                    • {{ __('app.substitute_tutor_label') }}: <strong>{{ $session->substituteTutor->name }}</strong> (Menggantikan {{ $session->tutor?->name ?? '-' }})
+                    • {{ __('app.substitute_tutor_label') }}: <strong>{{ $session->substituteTutor->name }}</strong> ({{ __('app.attendances_replacing_inline', ['name' => $session->tutor?->name ?? '-']) }})
                 @else
-                    • Tutor: {{ $session->tutor?->name ?? '-' }}
+                    • {{ __('app.tutor_label') }}: {{ $session->tutor?->name ?? '-' }}
                 @endif
                 @if($session->status === 'rescheduled' && $session->rescheduled_to)
                     • {{ __('app.rescheduled_to_label') }}: <strong class="font-mono">{{ $session->rescheduled_to->format('d/m/Y') }}</strong>
@@ -29,9 +29,9 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
             <a href="{{ route('attendances.create', ['course_class_id' => $session->course_class_id, 'session_date' => $session->session_date->toDateString()]) }}" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border-b-2 border-orange-500 text-sm font-semibold">
-                Ubah Absensi
+                {{ __('app.attendances_edit_btn') }}
             </a>
-            <a href="{{ route('attendances.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium">Kembali</a>
+            <a href="{{ route('attendances.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium">{{ __('app.back') }}</a>
         </div>
     </div>
 
@@ -75,16 +75,16 @@
     @else
         <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100">
-            <h3 class="font-semibold text-slate-900">Rekap Kehadiran Siswa</h3>
+            <h3 class="font-semibold text-slate-900">{{ __('app.attendances_recap_heading') }}</h3>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
                 <thead class="bg-stone-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                     <tr>
-                        <th class="px-5 py-3">NIS</th>
-                        <th class="px-5 py-3">Nama Siswa</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Catatan</th>
+                        <th class="px-5 py-3">{{ __('app.student_number') }}</th>
+                        <th class="px-5 py-3">{{ __('app.full_name') }}</th>
+                        <th class="px-5 py-3">{{ __('app.status') }}</th>
+                        <th class="px-5 py-3">{{ __('app.attendances_notes_col') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
